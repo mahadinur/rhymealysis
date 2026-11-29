@@ -162,7 +162,10 @@ export default function App() {
             width={28}
             height={28}
           />
-          <span className={styles.titleText}>Rhymealysis</span>
+          <span>
+            <span className={styles.titleText}>Rhymealysis</span>
+            <span className={styles.titleDomain}>.com</span>
+          </span>
         </h1>
         <div className={styles.headerActions}>
           <HighlightModeToggle mode={mode} onChange={setMode} />

@@ -39,6 +39,10 @@
   color: transparent;
 }
 
+.titleDomain {
+  color: #fff;
+}
+
 .headerActions {
   grid-column: 3;
   justify-self: end;
