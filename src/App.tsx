@@ -1,9 +1,17 @@
-import { useCallback, useDeferredValue, useMemo, useState } from 'react';
+import {
+  useCallback,
+  useDeferredValue,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from 'react';
 import styles from './App.module.css';
 import { FullscreenButton, FullscreenView } from './components/FullscreenView';
 import { HighlightModeToggle, type HighlightMode } from './components/HighlightModeToggle';
 import { LyricsEditor } from './components/LyricsEditor';
 import { Notice, type NoticeMessage } from './components/Notice';
+import { PaneResizer } from './components/PaneResizer';
 import { RhymeView } from './components/RhymeView';
 import { SongTabs } from './components/SongTabs';
 import { VowelLegend } from './components/VowelLegend';
@@ -13,6 +21,7 @@ import { useLanguageData } from './hooks/useLanguageData';
 import { useSharedLink } from './hooks/useSharedLink';
 import { newSongId, useSongs } from './hooks/useSongs';
 import { analyzeText, type WordToken } from './lib/analyze';
+import { DEFAULT_EDITOR_PERCENT, clampEditorPercent } from './lib/layout';
 import { languageVowels } from './lib/languageCatalog';
 import { languageConfig } from './lib/languages';
 import { createLexicon } from './lib/lexicon';
@@ -21,6 +30,7 @@ import { createShare, shareUrl } from './lib/shareApi';
 import { shareSnapshot, songTitle } from './lib/songs';
 
 const MODE_STORAGE_KEY = 'highlightMode';
+const EDITOR_WIDTH_STORAGE_KEY = 'editorWidth';
 
 export default function App() {
   const [{ songs, activeId }, dispatch] = useSongs();
@@ -61,6 +71,12 @@ export default function App() {
     return shareUrl(shareId);
   };
   const [storedMode, setMode] = usePersistentState(MODE_STORAGE_KEY, 'all');
+  const [storedEditorWidth, setEditorWidth] = usePersistentState(
+    EDITOR_WIDTH_STORAGE_KEY,
+    String(DEFAULT_EDITOR_PERCENT),
+  );
+  const editorPercent = clampEditorPercent(Number(storedEditorWidth) || DEFAULT_EDITOR_PERCENT);
+  const main = useRef<HTMLElement>(null);
   const mode: HighlightMode = storedMode === 'rhymes' ? 'rhymes' : 'all';
 
   const vowels = languageVowels(language);
@@ -164,7 +180,11 @@ export default function App() {
         onMove={(id, toIndex) => dispatch({ type: 'move', id, toIndex })}
       />
 
-      <main className={styles.main}>
+      <main
+        ref={main}
+        className={styles.main}
+        style={{ '--editor-width': `${editorPercent}%` } as CSSProperties}
+      >
         <LyricsEditor
           key={activeSong.id}
           value={activeSong.lyrics}
@@ -176,6 +196,12 @@ export default function App() {
             setFocusedVowel(null);
             dispatch({ type: 'setLanguage', id: activeSong.id, language: code });
           }}
+        />
+        <PaneResizer
+          container={main}
+          percent={editorPercent}
+          onChange={(percent) => setEditorWidth(String(percent))}
+          onReset={() => setEditorWidth(String(DEFAULT_EDITOR_PERCENT))}
         />
 
         <section className={styles.analysis} aria-label="Rhyme analysis">

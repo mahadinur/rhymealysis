@@ -48,8 +48,12 @@
 }
 
 .main {
+  /* The lyrics column: --editor-width (set by dragging the divider), kept between
+     14rem and leaving the analysis at least 20rem. */
+  --editor-column: clamp(14rem, var(--editor-width, 30%), calc(100% - 20rem));
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(16rem, 30%) 1fr;
+  grid-template-columns: var(--editor-column) 1fr;
   min-height: 0;
 }
 

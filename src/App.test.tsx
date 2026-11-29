@@ -207,6 +207,49 @@ describe('App', () => {
     expect(await screen.findByRole('button', { name: /^aɪ\s*my$/ })).toBeInTheDocument();
   });
 
+  describe('resizing the lyrics panel', () => {
+    const divider = () => screen.getByRole('separator', { name: 'Resize the lyrics panel' });
+    const width = () => screen.getByRole('main').style.getPropertyValue('--editor-width');
+
+    /** A pointer event at `clientX` (set by hand: jsdom's events may not carry it). */
+    const pointer = (type: string, clientX: number) => {
+      const event = new Event(type, { bubbles: true, cancelable: true });
+      Object.assign(event, { clientX, button: 0, pointerId: 1 });
+      fireEvent(divider(), event);
+    };
+
+    it('follows the pointer while dragging, and remembers the width', () => {
+      render(<App />);
+      vi.spyOn(screen.getByRole('main'), 'getBoundingClientRect').mockReturnValue(
+        DOMRect.fromRect({ x: 0, y: 0, width: 1000, height: 600 }),
+      );
+      expect(width()).toBe('30%');
+
+      pointer('pointerdown', 300);
+      pointer('pointermove', 420);
+      expect(width()).toBe('42%');
+      pointer('pointermove', 990); // as far as it goes
+      expect(width()).toBe('75%');
+      pointer('pointermove', 500);
+      pointer('pointerup', 500);
+      expect(width()).toBe('50%');
+      expect(divider()).toHaveAttribute('aria-valuenow', '50');
+      expect(localStorage.getItem('editorWidth')).toBe('50');
+    });
+
+    it('can be resized with the keyboard, and reset with a double-click', () => {
+      localStorage.setItem('editorWidth', '40');
+      render(<App />);
+      expect(width()).toBe('40%');
+      fireEvent.keyDown(divider(), { key: 'ArrowLeft' });
+      expect(width()).toBe('38%');
+      fireEvent.keyDown(divider(), { key: 'ArrowRight', shiftKey: true });
+      expect(width()).toBe('48%');
+      fireEvent.doubleClick(divider());
+      expect(width()).toBe('30%');
+    });
+  });
+
   describe('reordering tabs', () => {
     const tabNames = () => screen.getAllByRole('tab').map((t) => t.textContent);
 

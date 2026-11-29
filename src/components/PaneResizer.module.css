@@ -1,0 +1,46 @@
+/* Sits on the line between the two columns; see .main in App.module.css. */
+.handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--editor-column);
+  z-index: 5;
+  width: 11px;
+  translate: -50% 0;
+  cursor: col-resize;
+  touch-action: none;
+  outline: 0;
+}
+
+/* The visible line: shows on hover, while dragging and when focused. */
+.handle::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 3px;
+  border-radius: 2px;
+  translate: -50% 0;
+  background: transparent;
+  transition: background-color 80ms ease;
+}
+
+.handle:hover::after,
+.handle:focus-visible::after,
+:global(html[data-resizing]) .handle::after {
+  background: var(--accent);
+}
+
+/* While dragging: the resize cursor everywhere, and no accidental text selection. */
+:global(html[data-resizing]),
+:global(html[data-resizing] *) {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+
+@media (max-width: 760px) {
+  .handle {
+    display: none;
+  }
+}
