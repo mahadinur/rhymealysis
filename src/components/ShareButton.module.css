@@ -67,16 +67,91 @@
   background: var(--surface-editor);
   color: var(--text);
   font: 0.8rem var(--font-ui);
+  transition: border-color 0.15s ease;
 }
 
 .copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 5.75rem;
   padding: 0.3rem 0.7rem;
   border: 0;
   border-radius: 0.3rem;
   background: var(--accent);
   color: #0b0f14;
   font: 600 0.8rem var(--font-ui);
+  white-space: nowrap;
   cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    transform 0.1s ease;
+}
+
+.copy:hover {
+  background: #6eaeff;
+}
+
+.copy:active {
+  transform: scale(0.94);
+}
+
+.copy[data-feedback='copied'] {
+  background: #34d058;
+}
+
+.copy[data-feedback='failed'] {
+  background: #ffb02e;
+}
+
+.pop {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  animation: pop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0.3;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.row[data-feedback='copied'] .link {
+  border-color: #34d058;
+}
+
+.row[data-feedback='failed'] .link {
+  border-color: #ffb02e;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copy,
+  .link {
+    transition: none;
+  }
+
+  .copy:active {
+    transform: none;
+  }
+
+  .pop {
+    animation: none;
+  }
 }
 
 .note {

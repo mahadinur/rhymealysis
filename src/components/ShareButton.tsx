@@ -22,11 +22,55 @@ async function copy(text: string): Promise<boolean> {
   }
 }
 
+/** How long the Copy button says "Copied" before going back to normal. */
+export const COPY_FEEDBACK_MS = 2000;
+
+const COPY_SHORTCUT =
+  typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘C' : 'Ctrl+C';
+
+/** What the last copy attempt did; `count` restarts the animation on every click. */
+interface CopyFeedback {
+  kind: 'copied' | 'failed';
+  count: number;
+}
+
 /** A button that makes a share link for the current song and shows it, copied, in a popover. */
 export function ShareButton({ onShare, disabled }: ShareButtonProps) {
   const [state, setState] = useState<State>({ status: 'idle' });
+  const [feedback, setFeedback] = useState<CopyFeedback | null>(null);
   const wrapper = useRef<HTMLDivElement>(null);
+  const linkInput = useRef<HTMLInputElement>(null);
+  const feedbackTimer = useRef<number | undefined>(undefined);
   const open = state.status === 'shared' || state.status === 'error';
+
+  useEffect(() => () => window.clearTimeout(feedbackTimer.current), []);
+
+  const selectLink = () => {
+    linkInput.current?.focus();
+    linkInput.current?.select();
+  };
+
+  const showFeedback = (kind: CopyFeedback['kind']) => {
+    setFeedback((previous) => ({ kind, count: (previous?.count ?? 0) + 1 }));
+    window.clearTimeout(feedbackTimer.current);
+    feedbackTimer.current = window.setTimeout(() => setFeedback(null), COPY_FEEDBACK_MS);
+  };
+
+  const copyLink = async (url: string) => {
+    const copied = await copy(url);
+    // Couldn't copy: select the link so one keyboard shortcut does it.
+    if (!copied) selectLink();
+    showFeedback(copied ? 'copied' : 'failed');
+    return copied;
+  };
+
+  useEffect(() => {
+    // Select the link when copying failed on opening (the input only exists once open).
+    if (state.status === 'shared' && !state.copied) {
+      linkInput.current?.focus();
+      linkInput.current?.select();
+    }
+  }, [state]);
 
   useEffect(() => {
     if (!open) return;
@@ -51,7 +95,9 @@ export function ShareButton({ onShare, disabled }: ShareButtonProps) {
     setState({ status: 'sharing' });
     try {
       const url = await onShare();
-      setState({ status: 'shared', url, copied: await copy(url) });
+      const copied = await copy(url);
+      setState({ status: 'shared', url, copied });
+      showFeedback(copied ? 'copied' : 'failed');
     } catch (error) {
       setState({
         status: 'error',
@@ -84,8 +130,9 @@ export function ShareButton({ onShare, disabled }: ShareButtonProps) {
       {state.status === 'shared' && (
         <div className={styles.popover} role="dialog" aria-label="Share link">
           <p className={styles.heading}>{state.copied ? 'Link copied!' : 'Share this link'}</p>
-          <div className={styles.row}>
+          <div className={styles.row} data-feedback={feedback?.kind}>
             <input
+              ref={linkInput}
               className={styles.link}
               aria-label="Share link"
               value={state.url}
@@ -95,12 +142,44 @@ export function ShareButton({ onShare, disabled }: ShareButtonProps) {
             <button
               type="button"
               className={styles.copy}
-              onClick={async () => setState({ ...state, copied: await copy(state.url) })}
+              data-feedback={feedback?.kind}
+              onClick={async () => {
+                const copied = await copyLink(state.url);
+                if (copied && !state.copied) setState({ ...state, copied });
+              }}
             >
-              Copy
+              {/* Keyed by click, so the pop animation replays every time. */}
+              <span key={feedback?.count ?? 0} className={feedback ? styles.pop : undefined}>
+                {feedback?.kind === 'copied' ? (
+                  <>
+                    <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+                      <path
+                        d="M3 8.5 6.5 12 13 4.5"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                    Copied
+                  </>
+                ) : feedback?.kind === 'failed' ? (
+                  `Press ${COPY_SHORTCUT}`
+                ) : (
+                  'Copy'
+                )}
+              </span>
             </button>
           </div>
           <p className={styles.note}>Anyone with the link can open a copy of these lyrics.</p>
+          <span className={styles.visuallyHidden} aria-live="polite">
+            {feedback?.kind === 'copied'
+              ? 'Link copied to clipboard'
+              : feedback?.kind === 'failed'
+                ? `Couldn't copy automatically. The link is selected: press ${COPY_SHORTCUT} to copy it.`
+                : ''}
+          </span>
         </div>
       )}
 
