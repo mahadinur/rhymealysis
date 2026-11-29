@@ -2,7 +2,7 @@
  * What a shared song is, and the rules for one. Used by both the app and the
  * share API (server/shareHandler.ts), so they always agree.
  */
-import { LANGUAGE_BY_CODE } from './languages';
+import { LANGUAGE_BY_CODE } from './languages.js';
 
 export interface SharedSong {
   /** The tab's own name, or null to name it after its first line. */

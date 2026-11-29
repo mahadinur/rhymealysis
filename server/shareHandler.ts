@@ -12,8 +12,8 @@ import {
   newShareId,
   validateSharedSong,
   type SharedSong,
-} from '../src/lib/shares';
-import type { ShareStore } from './store';
+} from '../src/lib/shares.js';
+import type { ShareStore } from './store.js';
 
 /** Generous upper bound on a request body: the lyrics limit plus room for JSON escaping. */
 const MAX_BODY_BYTES = MAX_LYRICS_LENGTH * 6 + 2_000;
