@@ -128,7 +128,16 @@ export default function App() {
   return (
     <div className={styles.app}>
       <header className={styles.header}>
-        <h1 className={styles.title}>Rhymealysis</h1>
+        <h1 className={styles.title}>
+          <img
+            className={styles.logo}
+            src={`${import.meta.env.BASE_URL}favicon.svg`}
+            alt=""
+            width={28}
+            height={28}
+          />
+          <span className={styles.titleText}>Rhymealysis</span>
+        </h1>
         <div className={styles.headerActions}>
           <HighlightModeToggle mode={mode} onChange={setMode} />
           <FullscreenButton onClick={() => setFullscreen(true)} />
