@@ -84,7 +84,7 @@ describe('handleSharePage', () => {
       }),
     );
     const response = await handleSharePage(
-      new Request('https://rhymealysis.vercel.app/api/share-page?id=Abcdef1234'),
+      new Request('https://www.rhymealysis.com/api/share-page?id=Abcdef1234'),
       store,
       load,
     );
@@ -95,14 +95,14 @@ describe('handleSharePage', () => {
     expect(meta(html, 'og:description')).toBe(
       'I took the night train out of town\nThe city lights were burning down',
     );
-    expect(meta(html, 'og:url')).toBe('https://rhymealysis.vercel.app/s/Abcdef1234');
-    expect(meta(html, 'og:image')).toBe('https://rhymealysis.vercel.app/logo512.png');
+    expect(meta(html, 'og:url')).toBe('https://www.rhymealysis.com/s/Abcdef1234');
+    expect(meta(html, 'og:image')).toBe('https://www.rhymealysis.com/logo512.png');
     expect(html).toContain('<title>Night Train · Rhymealysis</title>');
   });
 
   it('serves the plain app for a link that does not exist', async () => {
     const response = await handleSharePage(
-      new Request('https://rhymealysis.vercel.app/s/Missing123'),
+      new Request('https://www.rhymealysis.com/s/Missing123'),
       memoryStore(),
       load,
     );
@@ -114,7 +114,7 @@ describe('handleSharePage', () => {
 
   it('still serves the app when sharing is not set up', async () => {
     const response = await handleSharePage(
-      new Request('https://rhymealysis.vercel.app/s/Abcdef1234'),
+      new Request('https://www.rhymealysis.com/s/Abcdef1234'),
       null,
       load,
     );

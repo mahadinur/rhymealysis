@@ -1,6 +1,7 @@
 # Rhymealysis
 
-**Colour-coded rhyme and assonance analysis for lyrics and poetry.**
+**Colour-coded rhyme and assonance analysis for lyrics and poetry.** Try it at
+[rhymealysis.com](https://www.rhymealysis.com).
 
 Paste in a verse and every syllable is coloured by its vowel sound, so internal rhymes, multisyllabic
 rhymes and assonance chains jump out at a glance — even when the spelling hides them

@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { COPY_FEEDBACK_MS, ShareButton } from './ShareButton';
 
-const URL = 'https://rhymealysis.vercel.app/s/Abcdef1234';
+const URL = 'https://www.rhymealysis.com/s/Abcdef1234';
 
 function mockClipboard(works = true) {
   const writeText = vi.fn(() => (works ? Promise.resolve() : Promise.reject(new Error('denied'))));
