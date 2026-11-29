@@ -1,0 +1,87 @@
+import type { WordToken } from '../lib/analyze';
+import type { Stress } from '../lib/phonology';
+import { OVERFLOW_STYLE, type VowelStyle } from '../lib/vowels';
+import styles from './WordInspector.module.css';
+
+const STRESS_LABEL: Record<Stress, string> = {
+  primary: 'primary stress',
+  secondary: 'secondary stress',
+  none: 'unstressed',
+};
+
+interface WordInspectorProps {
+  word: WordToken | undefined;
+  /** The words this one rhymes with, if any. */
+  rhymesWith: readonly string[];
+  palette: ReadonlyMap<string, VowelStyle>;
+}
+
+export function WordInspector({ word, rhymesWith, palette }: WordInspectorProps) {
+  if (!word) {
+    return (
+      <div className={styles.inspector} aria-live="polite">
+        <span className={styles.hint}>Hover over a word to see how it's pronounced.</span>
+      </div>
+    );
+  }
+
+  const { pronunciation } = word;
+  return (
+    <div className={styles.inspector} aria-live="polite">
+      <span className={styles.word}>{word.text}</span>
+      {pronunciation ? (
+        <>
+          <span className={styles.ipa}>/{pronunciation.ipa}/</span>
+          {pronunciation.estimated && (
+            <span
+              className={styles.badge}
+              title="Not in the dictionary: predicted from the spelling"
+            >
+              estimated
+            </span>
+          )}
+          <span className={styles.nuclei}>
+            {pronunciation.nuclei.map((nucleus, i) => {
+              const info = palette.get(nucleus.vowel) ?? OVERFLOW_STYLE;
+              return (
+                <span
+                  key={i}
+                  className={styles.nucleus}
+                  title={STRESS_LABEL[nucleus.stress]}
+                  style={{
+                    color: info?.color,
+                    backgroundColor: info?.background,
+                    fontWeight: nucleus.stress === 'primary' ? 800 : 500,
+                  }}
+                >
+                  {nucleus.stress === 'primary' ? 'ˈ' : nucleus.stress === 'secondary' ? 'ˌ' : ''}
+                  {nucleus.vowel}
+                  {nucleus.tone}
+                </span>
+              );
+            })}
+          </span>
+          <span
+            className={styles.note}
+            title={rhymesWith.length > 0 ? `rhymes with ${rhymesWith.join(', ')}` : undefined}
+          >
+            {rhymesWith.length > 0 ? (
+              <>
+                rhymes with <span className={styles.partners}>{rhymesWith.join(', ')}</span>
+              </>
+            ) : (
+              'no rhyme nearby'
+            )}
+          </span>
+          {word.approximate && (
+            <span className={styles.note}>
+              spelling couldn't be split, coloured by the stressed vowel
+            </span>
+          )}
+        </>
+      ) : (
+        <span className={styles.note}>no pronunciation available</span>
+      )}
+    </div>
+  );
+}

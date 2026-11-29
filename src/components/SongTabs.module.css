@@ -1,0 +1,145 @@
+.bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.25rem;
+  padding: 0.4rem 0.75rem 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-editor);
+}
+
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  min-width: 0;
+  /* Sits over the bar's bottom border, so the selected tab can cover it. */
+  margin-bottom: -1px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none; /* Firefox */
+}
+
+.tabs::-webkit-scrollbar {
+  display: none; /* Chrome, Edge, Safari */
+}
+
+.tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  max-width: 16rem;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 0.5rem 0.5rem 0 0;
+  color: var(--text-muted);
+  transition: background-color 120ms ease;
+}
+
+.tab:hover {
+  background: var(--surface-raised);
+}
+
+.tab[data-active='true'] {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.label {
+  overflow: hidden;
+  padding: 0.45rem 0.25rem 0.45rem 0.8rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 500 0.85rem var(--font-ui);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.rename {
+  width: 10rem;
+  margin: 0.25rem 0 0.25rem 0.5rem;
+  padding: 0.15rem 0.35rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.3rem;
+  outline: 0;
+  background: var(--surface-editor);
+  color: var(--text);
+  font: 500 0.85rem var(--font-ui);
+}
+
+.close,
+.add {
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 0.3rem;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.close {
+  width: 1.3rem;
+  height: 1.3rem;
+  margin-right: 0.4rem;
+  font-size: 1rem;
+  line-height: 1;
+  opacity: 0;
+}
+
+.tab:hover .close,
+.tab[data-active='true'] .close,
+.close:focus-visible {
+  opacity: 1;
+}
+
+.add {
+  flex-shrink: 0;
+  width: 1.9rem;
+  height: 1.9rem;
+  margin-bottom: 0.2rem;
+  font-size: 1.25rem;
+}
+
+.close:hover,
+.add:hover {
+  background: var(--border-strong);
+  color: var(--text);
+}
+
+.label:focus-visible,
+.close:focus-visible,
+.add:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* Dragging to reorder */
+.tab[draggable='true'] {
+  cursor: grab;
+}
+
+.tab[data-dragging] {
+  opacity: 0.4;
+}
+
+.tab[data-drop]::before {
+  content: '';
+  position: absolute;
+  top: 0.25rem;
+  bottom: 0.25rem;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+.tab[data-drop='before']::before {
+  left: 0;
+}
+
+.tab[data-drop='after']::before {
+  right: 0;
+}

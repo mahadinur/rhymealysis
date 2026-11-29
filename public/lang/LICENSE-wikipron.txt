@@ -1,0 +1,15 @@
+The Russian pronunciation data in ru.dict.txt.gz (and the model in ru.g2p.txt.gz
+trained from it) is derived from WikiPron's rus_cyrl_narrow.tsv:
+
+  https://github.com/CUNY-CL/wikipron
+
+  Lee, J. L, Ashby, L. F.E., Garza, M. E., Lee-Sikka, Y., Miller, S., Wong, A.,
+  McCarthy, A. D., and Gorman, K. (2020). Massively multilingual pronunciation
+  mining with WikiPron. In Proceedings of the 12th Language Resources and
+  Evaluation Conference, pages 4223-4228.
+
+WikiPron's code is Apache 2.0 licensed. Its data is scraped from Wiktionary
+(https://en.wiktionary.org), whose text is available under the Creative Commons
+Attribution-ShareAlike License (https://creativecommons.org/licenses/by-sa/4.0/).
+Changes made: stress marks were added (inferred from vowel reduction), one
+transcription was chosen per word, and the list was reformatted.

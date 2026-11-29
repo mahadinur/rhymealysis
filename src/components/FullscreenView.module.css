@@ -1,0 +1,66 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  overflow-y: auto;
+  background: var(--surface);
+  outline: none;
+}
+
+/*
+ * The lyrics block shrinks to its longest line and margin: auto puts it in the
+ * middle of the screen (both ways), while the lines inside stay left-aligned.
+ * Taller-than-screen lyrics still scroll.
+ */
+.content {
+  width: fit-content;
+  max-width: min(80rem, 100%);
+  margin: auto;
+  padding: 4.5rem 3rem;
+}
+
+.controls {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  opacity: 0.35;
+  transition: opacity 150ms ease;
+}
+
+.controls:hover,
+.controls:focus-within {
+  opacity: 1;
+}
+
+.open,
+.exit {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-raised);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition:
+    color 120ms ease,
+    border-color 120ms ease;
+}
+
+.open:hover,
+.exit:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.open:focus-visible,
+.exit:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

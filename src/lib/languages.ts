@@ -1,0 +1,168 @@
+/**
+ * Every language Rhymealysis supports, and the handful of settings that differ
+ * between them. The pronunciation data comes from ipa-dict
+ * (https://github.com/open-dict-data/ipa-dict); `npm run build:languages`
+ * turns it into the files in public/lang. ipa-dict covers ~30 languages, so
+ * adding another is mostly a matter of adding its entry here and rebuilding.
+ *
+ * Import-free at runtime on purpose: the build script runs this file directly with Node.
+ */
+import type { PhonologyConfig } from './phonology';
+
+export interface LanguageConfig {
+  code: string;
+  /** English name, shown in the language menu. */
+  name: string;
+  /** The language's own name for itself. */
+  nativeName: string;
+  /** BCP 47 tag for lowercasing and the `lang` attribute. */
+  locale: string;
+  phonology: PhonologyConfig;
+  /** Whether the word list marks lexical stress. */
+  marksStress: boolean;
+  /**
+   * Where a word's rhyme starts when stress isn't marked: on its last syllable
+   * ("final", French) or the one before ("penultimate", Spanish).
+   */
+  unmarkedStress: 'final' | 'penultimate';
+  /** The most sounds one written character can stand for, for spelling alignment. */
+  maxSoundsPerLetter?: number;
+  /** Short grammatical words that only count as rhymes at the end of a line. */
+  functionWords?: string;
+  /**
+   * Letter groups that spell one sound and shouldn't be split across syllables,
+   * space-separated (German "sch", Spanish "ll"). Doubled consonants are split
+   * ("ac|com") unless listed here.
+   */
+  letterGroups?: string;
+  /** Uses the hand-tuned English spelling rules and contraction handling. */
+  english?: boolean;
+  /**
+   * Where the build script gets the word list. Default: ipa-dict's `<code>.txt`.
+   * WikiPron lists (https://github.com/CUNY-CL/wikipron) have spaces between
+   * sounds and no stress marks.
+   */
+  source?: {
+    file: string;
+    format: 'ipa-dict' | 'wikipron';
+    /**
+     * For WikiPron lists without stress: the vowels that only appear stressed,
+     * because unstressed ones are reduced (Russian о → ɐ/ə). See `markStress`
+     * in scripts/build-languages.ts.
+     */
+    stressedVowels?: string;
+    /** Of those, ones that can also appear unstressed at the very end of a word (Russian е). */
+    unreliableFinal?: string;
+    /** Of those, ones that can also appear unstressed elsewhere (Russian ю after й). */
+    unreliable?: string;
+  };
+}
+
+const ENGLISH_FUNCTION_WORDS =
+  'a an the and or but nor so if as at by for from in into of off on onto to up with ' +
+  'i me my we us our you your he him his she her it its they them their this that these those ' +
+  "is am are was were be been being do does did have has had not no can will would i'm it's " +
+  "that's there their there's what who just than then";
+
+export const LANGUAGES: readonly LanguageConfig[] = [
+  {
+    code: 'en_US',
+    name: 'English (US)',
+    nativeName: 'English',
+    locale: 'en-US',
+    phonology: { diphthongs: ['aɪ', 'aʊ', 'eɪ', 'oʊ', 'ɔɪ'], ingFamily: true },
+    letterGroups: 'ch sh th ph wh gh ck qu',
+    marksStress: true,
+    unmarkedStress: 'final',
+    functionWords: ENGLISH_FUNCTION_WORDS,
+    english: true,
+  },
+  {
+    code: 'de',
+    name: 'German',
+    nativeName: 'Deutsch',
+    locale: 'de',
+    phonology: {},
+    letterGroups: 'sch ch ck ph th qu',
+    marksStress: true,
+    unmarkedStress: 'penultimate',
+    functionWords:
+      'der die das den dem des ein eine einen einem einer und oder aber zu in im an am auf aus mit von für ist bin bist sind ich du er sie es wir ihr mich dich mir dir nicht kein so wie',
+  },
+  {
+    code: 'fr_FR',
+    name: 'French (France)',
+    nativeName: 'Français',
+    locale: 'fr-FR',
+    phonology: {},
+    letterGroups: 'ch ph gn qu gu ou au eau ai ei oi eu œu',
+    marksStress: false,
+    unmarkedStress: 'final',
+    functionWords:
+      "le la les l' de des du d' un une et ou à au aux en que qu' qui ne n' pas je j' tu il elle on nous vous ils elles me m' te t' se s' ce c' mon ma mes ton ta tes son sa ses est",
+  },
+  {
+    code: 'fr_QC',
+    name: 'French (Québec)',
+    nativeName: 'Français',
+    locale: 'fr-CA',
+    phonology: {},
+    letterGroups: 'ch ph gn qu gu ou au eau ai ei oi eu œu',
+    marksStress: false,
+    unmarkedStress: 'final',
+    functionWords:
+      "le la les l' de des du d' un une et ou à au aux en que qu' qui ne n' pas je j' tu il elle on nous vous ils elles me m' te t' se s' ce c' mon ma mes ton ta tes son sa ses est",
+  },
+  {
+    code: 'es_ES',
+    name: 'Spanish (Spain)',
+    nativeName: 'Español',
+    locale: 'es-ES',
+    phonology: { diphthongs: ['ai', 'ei', 'oi', 'au', 'eu', 'ou'] },
+    letterGroups: 'ch ll rr qu gu',
+    marksStress: true,
+    unmarkedStress: 'penultimate',
+    functionWords:
+      'el la los las lo un una y o a de del al en que se no me te le les mi tu su yo tú él es por con',
+  },
+  {
+    code: 'es_MX',
+    name: 'Spanish (Mexico)',
+    nativeName: 'Español',
+    locale: 'es-MX',
+    phonology: { diphthongs: ['ai', 'ei', 'oi', 'au', 'eu', 'ou'] },
+    letterGroups: 'ch ll rr qu gu',
+    marksStress: true,
+    unmarkedStress: 'penultimate',
+    functionWords:
+      'el la los las lo un una y o a de del al en que se no me te le les mi tu su yo tú él es por con',
+  },
+  {
+    code: 'ru',
+    name: 'Russian',
+    nativeName: 'Русский',
+    locale: 'ru',
+    phonology: {},
+    marksStress: true,
+    unmarkedStress: 'final',
+    source: {
+      file: 'rus_cyrl_narrow.tsv',
+      format: 'wikipron',
+      stressedVowels: 'aoeuiæɵʉɛɔ',
+      unreliableFinal: 'e',
+      unreliable: 'ʉ',
+    },
+    functionWords:
+      'и в во не на я он она оно они мы вы ты что с со как а но к ко по из у за от о об же бы ли то мне меня тебя мой моя твой твоя',
+  },
+];
+
+export const DEFAULT_LANGUAGE = 'en_US';
+
+export const LANGUAGE_BY_CODE: ReadonlyMap<string, LanguageConfig> = new Map(
+  LANGUAGES.map((language) => [language.code, language]),
+);
+
+export function languageConfig(code: string): LanguageConfig {
+  return LANGUAGE_BY_CODE.get(code) ?? LANGUAGE_BY_CODE.get(DEFAULT_LANGUAGE)!;
+}

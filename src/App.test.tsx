@@ -1,0 +1,332 @@
+import { createEvent, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import App from './App';
+import { SHARE_ID_PATTERN } from './lib/shares';
+import { testShareStore } from './test/setup';
+
+describe('App', () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => vi.restoreAllMocks());
+
+  const savedSongs = () =>
+    JSON.parse(localStorage.getItem('rhymealysis.songs')!) as {
+      songs: { title: string | null; lyrics: string }[];
+    };
+
+  it('colours lyrics once the dictionary has loaded, and saves them', async () => {
+    const { container } = render(<App />);
+    fireEvent.change(screen.getByLabelText('Lyrics'), { target: { value: 'the time of my life' } });
+
+    expect(
+      await screen.findByText('time', { selector: '[data-vowel]' }, { timeout: 10_000 }),
+    ).toHaveAttribute('data-vowel', 'aɪ');
+    expect(container.querySelectorAll('[data-vowel="aɪ"]')).toHaveLength(3);
+    expect(savedSongs().songs[0]!.lyrics).toBe('the time of my life');
+  });
+
+  it('isolates one vowel sound from the legend', async () => {
+    render(<App />);
+    fireEvent.change(screen.getByLabelText('Lyrics'), { target: { value: 'my day' } });
+    const day = await screen.findByText('day', { selector: '[data-vowel]' }, { timeout: 10_000 });
+
+    fireEvent.click(screen.getByRole('button', { name: /^aɪ\s*my$/ }));
+    expect(day).toHaveStyle({ opacity: '0.15' });
+    expect(screen.getByText('my', { selector: '[data-vowel]' })).toHaveStyle({ opacity: '1' });
+  });
+
+  it('only colours rhyming words in "Rhymes only" mode, and remembers the choice', async () => {
+    render(<App />);
+    fireEvent.change(screen.getByLabelText('Lyrics'), {
+      target: { value: 'I sat alone at night\nand drank a glass of milk by the light' },
+    });
+    await screen.findByText('night', { selector: '[data-vowel]' }, { timeout: 10_000 });
+    expect(screen.getByText('milk', { selector: '[data-vowel]' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('radio', { name: 'Rhymes only' }));
+    expect(screen.getByText('night', { selector: '[data-vowel]' })).toBeInTheDocument();
+    expect(screen.getByText('light', { selector: '[data-vowel]' })).toBeInTheDocument();
+    expect(screen.queryByText('milk', { selector: '[data-vowel]' })).toBeNull();
+    expect(localStorage.getItem('highlightMode')).toBe('rhymes');
+  });
+
+  it('shows what a hovered word rhymes with', async () => {
+    render(<App />);
+    fireEvent.change(screen.getByLabelText('Lyrics'), {
+      target: { value: 'the night\nthe light' },
+    });
+    fireEvent.mouseOver(await screen.findByText('night', {}, { timeout: 10_000 }));
+    expect(screen.getByText('light', { selector: 'span[class*="partners"]' })).toBeInTheDocument();
+  });
+
+  it('estimates and colours words that are not in the dictionary', async () => {
+    render(<App />);
+    fireEvent.change(screen.getByLabelText('Lyrics'), { target: { value: 'shmoney' } });
+    const word = await screen.findByText('shmo', { selector: '[data-vowel]' }, { timeout: 10_000 });
+    expect(word).toHaveAttribute('data-vowel', 'ə');
+    fireEvent.mouseOver(word);
+    expect(screen.getByText('estimated')).toBeInTheDocument();
+  });
+
+  it('opens lyrics saved by the version before tabs as the first tab', () => {
+    localStorage.setItem('lyrics', 'my old verse');
+    render(<App />);
+    expect(screen.getByLabelText('Lyrics')).toHaveValue('my old verse');
+    expect(screen.getByRole('tab', { name: 'my old verse' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+  });
+
+  it('keeps separate lyrics in each tab', () => {
+    render(<App />);
+    const editor = () => screen.getByLabelText('Lyrics');
+    fireEvent.change(editor(), { target: { value: 'first song' } });
+
+    fireEvent.click(screen.getByRole('button', { name: 'New song' }));
+    expect(editor()).toHaveValue('');
+    fireEvent.change(editor(), { target: { value: 'second song' } });
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual([
+      'first song',
+      'second song',
+    ]);
+
+    fireEvent.click(screen.getByRole('tab', { name: 'first song' }));
+    expect(editor()).toHaveValue('first song');
+    expect(savedSongs().songs.map((s) => s.lyrics)).toEqual(['first song', 'second song']);
+  });
+
+  it('renames a tab by double-clicking it', () => {
+    render(<App />);
+    fireEvent.change(screen.getByLabelText('Lyrics'), { target: { value: 'some words' } });
+    fireEvent.doubleClick(screen.getByRole('tab', { name: 'some words' }));
+    const input = screen.getByLabelText('Song name');
+    fireEvent.change(input, { target: { value: 'Night Drive' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(screen.getByRole('tab', { name: 'Night Drive' })).toBeInTheDocument();
+    expect(savedSongs().songs[0]!.title).toBe('Night Drive');
+  });
+
+  it('asks before closing a tab that has lyrics', () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    render(<App />);
+    fireEvent.change(screen.getByLabelText('Lyrics'), { target: { value: 'keep me' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Close keep me' }));
+    expect(confirm).toHaveBeenCalledOnce();
+    expect(screen.getByRole('tab', { name: 'keep me' })).toBeInTheDocument();
+
+    confirm.mockReturnValue(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Close keep me' }));
+    expect(screen.getByRole('tab', { name: 'Untitled' })).toBeInTheDocument();
+  });
+
+  it('closes an empty tab without asking', () => {
+    const confirm = vi.spyOn(window, 'confirm');
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'New song' }));
+    expect(screen.getAllByRole('tab')).toHaveLength(2);
+    fireEvent.click(screen.getByRole('button', { name: 'Close Untitled' }));
+    expect(screen.getAllByRole('tab')).toHaveLength(1);
+    expect(confirm).not.toHaveBeenCalled();
+  });
+
+  it('shows section headings as headings, without colours', async () => {
+    render(<App />);
+    fireEvent.change(screen.getByLabelText('Lyrics'), { target: { value: '[Outro]\nthe night' } });
+    await screen.findByText('night', { selector: '[data-vowel]' }, { timeout: 10_000 });
+    const heading = screen.getByRole('heading', { name: 'Outro' });
+    expect(heading.querySelector('[data-vowel]')).toBeNull();
+    expect(screen.getByRole('tab', { name: 'the night' })).toBeInTheDocument();
+  });
+
+  it('analyses each song in its own language', async () => {
+    render(<App />);
+    fireEvent.change(screen.getByLabelText('Language'), { target: { value: 'es_MX' } });
+    fireEvent.change(screen.getByLabelText('Lyrics'), { target: { value: 'corazón' } });
+
+    // Split and coloured with Spanish pronunciations: co-ra-zón.
+    const zon = await screen.findByText('zón', { selector: '[data-vowel]' }, { timeout: 15_000 });
+    expect(zon).toHaveAttribute('data-vowel', 'o');
+    expect(screen.getByRole('button', { name: /^a\s*cal$/ })).toBeInTheDocument();
+    expect(savedSongs().songs[0]).toMatchObject({ lyrics: 'corazón', language: 'es_MX' });
+
+    // A new tab starts in the same language; switching back to English re-analyses.
+    fireEvent.click(screen.getByRole('button', { name: 'New song' }));
+    expect(screen.getByLabelText('Language')).toHaveValue('es_MX');
+    fireEvent.click(screen.getByRole('tab', { name: 'corazón' }));
+    fireEvent.change(screen.getByLabelText('Language'), { target: { value: 'en_US' } });
+    expect(await screen.findByRole('button', { name: /^aɪ\s*my$/ })).toBeInTheDocument();
+  });
+
+  describe('reordering tabs', () => {
+    const tabNames = () => screen.getAllByRole('tab').map((t) => t.textContent);
+
+    const threeSongs = () => {
+      render(<App />);
+      const editor = () => screen.getByLabelText('Lyrics');
+      fireEvent.change(editor(), { target: { value: 'one' } });
+      for (const name of ['two', 'three']) {
+        fireEvent.click(screen.getByRole('button', { name: 'New song' }));
+        fireEvent.change(editor(), { target: { value: name } });
+      }
+      expect(tabNames()).toEqual(['one', 'two', 'three']);
+    };
+
+    const dataTransfer = () => ({
+      effectAllowed: '',
+      dropEffect: '',
+      setData: vi.fn(),
+      getData: vi.fn(),
+    });
+
+    /** Drags tab `from` over one half of tab `onto` and drops it there. */
+    const drag = (from: string, onto: string, half: 'left' | 'right') => {
+      const source = screen.getByRole('tab', { name: from }).parentElement!;
+      const target = screen.getByRole('tab', { name: onto }).parentElement!;
+      vi.spyOn(target, 'getBoundingClientRect').mockReturnValue(
+        DOMRect.fromRect({ x: 100, y: 0, width: 100, height: 30 }),
+      );
+      const transfer = dataTransfer();
+      fireEvent.dragStart(source, { dataTransfer: transfer });
+      // jsdom has no DragEvent, so set the pointer position on the event by hand.
+      const over = createEvent.dragOver(target, { dataTransfer: transfer });
+      Object.defineProperty(over, 'clientX', { value: half === 'right' ? 190 : 110 });
+      fireEvent(target, over);
+      fireEvent.drop(target, { dataTransfer: transfer });
+      fireEvent.dragEnd(source, { dataTransfer: transfer });
+    };
+
+    it('moves a tab by dragging it', () => {
+      threeSongs();
+      drag('one', 'three', 'right');
+      expect(tabNames()).toEqual(['two', 'three', 'one']);
+      drag('one', 'two', 'left');
+      expect(tabNames()).toEqual(['one', 'two', 'three']);
+      drag('three', 'two', 'left');
+      expect(tabNames()).toEqual(['one', 'three', 'two']);
+      expect(savedSongs().songs.map((s) => s.lyrics)).toEqual(['one', 'three', 'two']);
+    });
+
+    it('moves the selected tab with Alt + arrow keys', () => {
+      threeSongs();
+      const three = screen.getByRole('tab', { name: 'three' });
+      fireEvent.keyDown(three, { key: 'ArrowLeft', altKey: true });
+      expect(tabNames()).toEqual(['one', 'three', 'two']);
+      fireEvent.keyDown(screen.getByRole('tab', { name: 'three' }), {
+        key: 'ArrowLeft',
+        altKey: true,
+      });
+      expect(tabNames()).toEqual(['three', 'one', 'two']);
+      expect(screen.getByRole('tab', { name: 'three' })).toHaveAttribute('aria-selected', 'true');
+    });
+  });
+
+  describe('fullscreen mode', () => {
+    it('shows only the highlighted lyrics, larger, and exits with the button or Esc', async () => {
+      render(<App />);
+      fireEvent.change(screen.getByLabelText('Lyrics'), {
+        target: { value: 'the night\nthe light' },
+      });
+      await screen.findByText('night', { selector: '[data-vowel]' }, { timeout: 10_000 });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Fullscreen' }));
+      const view = screen.getByRole('dialog', { name: 'Fullscreen lyrics' });
+      expect(view.querySelector('[class*="large"]')).not.toBeNull();
+      expect(view).toHaveTextContent('the nightthe light');
+      expect(view.querySelector('[data-vowel="aɪ"]')).not.toBeNull();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Exit fullscreen' }));
+      expect(screen.queryByRole('dialog')).toBeNull();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Fullscreen' }));
+      fireEvent.keyDown(document, { key: 'Escape' });
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
+    it('can switch to rhymes only without leaving fullscreen', async () => {
+      render(<App />);
+      fireEvent.change(screen.getByLabelText('Lyrics'), {
+        target: { value: 'the night with milk\nthe light' },
+      });
+      await screen.findByText('night', { selector: '[data-vowel]' }, { timeout: 10_000 });
+      fireEvent.click(screen.getByRole('button', { name: 'Fullscreen' }));
+      const view = screen.getByRole('dialog', { name: 'Fullscreen lyrics' });
+
+      const radios = view.querySelectorAll<HTMLButtonElement>('[role="radio"]');
+      fireEvent.click([...radios].find((r) => r.textContent === 'Rhymes only')!);
+      expect(view.querySelector('[data-vowel="aɪ"]')).not.toBeNull();
+      expect([...view.querySelectorAll('[data-vowel]')].map((e) => e.textContent)).not.toContain(
+        'milk',
+      );
+    });
+  });
+
+  describe('sharing', () => {
+    const shareCalls = () =>
+      vi.mocked(fetch).mock.calls.filter(([, init]) => init?.method === 'POST');
+
+    afterEach(() => window.history.replaceState(null, '', '/'));
+
+    it('makes a link to the song, and reuses it until the song changes', async () => {
+      render(<App />);
+      fireEvent.change(screen.getByLabelText('Language'), { target: { value: 'es_MX' } });
+      fireEvent.change(screen.getByLabelText('Lyrics'), { target: { value: 'mi corazón' } });
+      const before = shareCalls().length;
+
+      fireEvent.click(screen.getByRole('button', { name: 'Share' }));
+      const link = await screen.findByRole('textbox', { name: 'Share link' });
+      const url = (link as HTMLInputElement).value;
+      expect(url).toMatch(/^http:\/\/localhost(:\d+)?\/s\/[A-Za-z0-9]{10}$/);
+      const id = url.split('/').pop()!;
+      expect(JSON.parse((await testShareStore.get(id))!)).toMatchObject({
+        lyrics: 'mi corazón',
+        language: 'es_MX',
+      });
+
+      // Unchanged: same link, no new share.
+      fireEvent.keyDown(document, { key: 'Escape' });
+      fireEvent.click(screen.getByRole('button', { name: 'Share' }));
+      expect(
+        ((await screen.findByRole('textbox', { name: 'Share link' })) as HTMLInputElement).value,
+      ).toBe(url);
+      expect(shareCalls().length - before).toBe(1);
+
+      // Changed: a new link.
+      fireEvent.keyDown(document, { key: 'Escape' });
+      fireEvent.change(screen.getByLabelText('Lyrics'), { target: { value: 'mi corazón roto' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Share' }));
+      await vi.waitFor(() => expect(shareCalls().length - before).toBe(2));
+    });
+
+    it("can't share an empty song", () => {
+      render(<App />);
+      fireEvent.change(screen.getByLabelText('Lyrics'), { target: { value: '   ' } });
+      expect(screen.getByRole('button', { name: 'Share' })).toBeDisabled();
+    });
+
+    it('opens a shared link as a new tab', async () => {
+      const id = 'SharedSng1';
+      await testShareStore.create(
+        id,
+        JSON.stringify({ title: 'Mon refrain', lyrics: "Je pense à l'amour", language: 'fr_FR' }),
+      );
+      expect(id).toMatch(SHARE_ID_PATTERN);
+      window.history.replaceState(null, '', `/s/${id}`);
+
+      render(<App />);
+      const tab = await screen.findByRole('tab', { name: 'Mon refrain' });
+      expect(tab).toHaveAttribute('aria-selected', 'true');
+      expect(screen.getByLabelText('Lyrics')).toHaveValue("Je pense à l'amour");
+      expect(screen.getByLabelText('Language')).toHaveValue('fr_FR');
+      expect(screen.getByRole('status')).toHaveTextContent('Opened “Mon refrain”');
+      expect(window.location.pathname).toBe('/');
+      expect(screen.getAllByRole('tab')).toHaveLength(2);
+    });
+
+    it('explains when a shared link doesn’t exist', async () => {
+      window.history.replaceState(null, '', '/s/Nope123456');
+      render(<App />);
+      expect(await screen.findByRole('alert')).toHaveTextContent(/doesn.t exist/);
+      expect(screen.getAllByRole('tab')).toHaveLength(1);
+    });
+  });
+});

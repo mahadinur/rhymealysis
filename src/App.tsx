@@ -1,41 +1,212 @@
-import React from "react";
-import "./App.css";
-import Controller from "./Controller";
-import Hub from "./Hub";
-import TabBar from "./TabBar";
+import { useCallback, useDeferredValue, useMemo, useState } from 'react';
+import styles from './App.module.css';
+import { FullscreenButton, FullscreenView } from './components/FullscreenView';
+import { HighlightModeToggle, type HighlightMode } from './components/HighlightModeToggle';
+import { LyricsEditor } from './components/LyricsEditor';
+import { Notice, type NoticeMessage } from './components/Notice';
+import { RhymeView } from './components/RhymeView';
+import { SongTabs } from './components/SongTabs';
+import { VowelLegend } from './components/VowelLegend';
+import { WordInspector } from './components/WordInspector';
+import { usePersistentState } from './hooks/usePersistentState';
+import { useLanguageData } from './hooks/useLanguageData';
+import { useSharedLink } from './hooks/useSharedLink';
+import { newSongId, useSongs } from './hooks/useSongs';
+import { analyzeText, type WordToken } from './lib/analyze';
+import { languageVowels } from './lib/languageCatalog';
+import { languageConfig } from './lib/languages';
+import { createLexicon } from './lib/lexicon';
+import { findRhymes, rhymeOptionsFor } from './lib/rhymes';
+import { createShare, shareUrl } from './lib/shareApi';
+import { shareSnapshot, songTitle } from './lib/songs';
+import { SAMPLE_LYRICS } from './sampleLyrics';
 
-class App extends React.Component {
-  props: any = {};
-  state = { words: ""};
+const MODE_STORAGE_KEY = 'highlightMode';
 
-  constructor(props: object) {
-    super(props);
-    this.props = props;
-    this.state = { words: localStorage.getItem("lyrics") || "" };
-    this.handleControllerInput = this.handleControllerInput.bind(this);
-  }
+export default function App() {
+  const [{ songs, activeId }, dispatch] = useSongs(SAMPLE_LYRICS);
+  const activeSong = songs.find((song) => song.id === activeId) ?? songs[0]!;
+  const deferredLyrics = useDeferredValue(activeSong.lyrics);
+  const language = activeSong.language;
+  const languageState = useLanguageData(language);
+  const [focusedVowel, setFocusedVowel] = useState<string | null>(null);
+  const [hoveredId, setHoveredId] = useState<number | null>(null);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [notice, setNotice] = useState<NoticeMessage | null>(null);
+  const dismissNotice = useCallback(() => setNotice(null), []);
 
-  renderHub() {
-    return <Hub words={this.state.words}/>;
-  }
+  useSharedLink(
+    (shareId, song) => {
+      setHoveredId(null);
+      setFocusedVowel(null);
+      dispatch({ type: 'openShared', id: newSongId(), shareId, song });
+      setNotice({
+        kind: 'info',
+        text: `Opened “${songTitle({ id: '', ...song })}” from a shared link.`,
+      });
+    },
+    (message) => setNotice({ kind: 'error', text: `Couldn’t open that link: ${message}` }),
+  );
 
-  renderController() {
-    return <Controller onInput={this.handleControllerInput}/>;
-  }
-  
-  handleControllerInput(e: React.FormEvent<HTMLTextAreaElement>) {
-    this.setState({words: e.currentTarget.value});
-    localStorage.setItem("lyrics", e.currentTarget.value);
-  }
+  /** Makes a link for the current song, reusing the last one if the song hasn't changed. */
+  const shareSong = async () => {
+    const song = activeSong;
+    const snapshot = shareSnapshot(song);
+    if (song.share?.snapshot === snapshot) return shareUrl(song.share.id);
+    const shareId = await createShare({
+      title: song.title,
+      lyrics: song.lyrics,
+      language: song.language,
+    });
+    dispatch({ type: 'markShared', id: song.id, shareId, snapshot });
+    return shareUrl(shareId);
+  };
+  const [storedMode, setMode] = usePersistentState(MODE_STORAGE_KEY, 'all');
+  const mode: HighlightMode = storedMode === 'rhymes' ? 'rhymes' : 'all';
 
-  render() {
-    return (
-      <div className="App">
-        {this.renderController()}
-        {this.renderHub()}
-      </div>
-    );
-  }
+  const vowels = languageVowels(language);
+  const palette = useMemo(() => new Map(vowels.map((v) => [v.key, v])), [vowels]);
+
+  const languageData = languageState.status === 'ready' ? languageState.data : null;
+  const lexicon = useMemo(
+    () => (languageData ? createLexicon(languageData) : null),
+    [languageData],
+  );
+
+  const lines = useMemo(
+    () => (lexicon ? analyzeText(deferredLyrics, lexicon) : []),
+    [deferredLyrics, lexicon],
+  );
+
+  const wordsById = useMemo(() => {
+    const map = new Map<number, WordToken>();
+    for (const line of lines) {
+      for (const token of line) if (token.kind === 'word') map.set(token.id, token);
+    }
+    return map;
+  }, [lines]);
+
+  const rhymes = useMemo(
+    () => findRhymes(lines, rhymeOptionsFor(languageConfig(language))),
+    [lines, language],
+  );
+
+  const hoveredWord = hoveredId === null ? undefined : wordsById.get(hoveredId);
+  const rhymesWith = useMemo(() => {
+    const ids = hoveredId === null ? [] : (rhymes.partners.get(hoveredId) ?? []);
+    const names = ids.map((id) => wordsById.get(id)?.text.toLowerCase()).filter(Boolean);
+    return [...new Set(names as string[])];
+  }, [hoveredId, rhymes, wordsById]);
+
+  const handleHoverWord = useCallback((id: number | null) => setHoveredId(id), []);
+
+  const selectSong = (id: string) => {
+    setHoveredId(null);
+    if (songs.find((s) => s.id === id)?.language !== language) setFocusedVowel(null);
+    dispatch({ type: 'select', id });
+  };
+
+  const addSong = () => {
+    setHoveredId(null);
+    // A new song starts in the same language as the one you're on.
+    dispatch({ type: 'add', id: newSongId(), language });
+    requestAnimationFrame(() => document.getElementById('lyrics-input')?.focus());
+  };
+
+  const closeSong = (id: string) => {
+    const song = songs.find((s) => s.id === id);
+    if (
+      song?.lyrics.trim() &&
+      !window.confirm(`Close "${songTitle(song)}"? Its lyrics will be deleted.`)
+    ) {
+      return;
+    }
+    if (id === activeId) setHoveredId(null);
+    dispatch({ type: 'close', id, replacementId: newSongId() });
+  };
+
+  return (
+    <div className={styles.app}>
+      <header className={styles.header}>
+        <h1 className={styles.title}>Rhymealysis</h1>
+        <div className={styles.headerActions}>
+          <HighlightModeToggle mode={mode} onChange={setMode} />
+          <FullscreenButton onClick={() => setFullscreen(true)} />
+        </div>
+      </header>
+
+      <SongTabs
+        songs={songs}
+        activeId={activeSong.id}
+        onSelect={selectSong}
+        onAdd={addSong}
+        onClose={closeSong}
+        onRename={(id, title) => dispatch({ type: 'rename', id, title })}
+        onMove={(id, toIndex) => dispatch({ type: 'move', id, toIndex })}
+      />
+
+      <main className={styles.main}>
+        <LyricsEditor
+          key={activeSong.id}
+          value={activeSong.lyrics}
+          onChange={(lyrics) => dispatch({ type: 'edit', id: activeSong.id, lyrics })}
+          language={language}
+          onShare={shareSong}
+          onLanguageChange={(code) => {
+            setHoveredId(null);
+            setFocusedVowel(null);
+            dispatch({ type: 'setLanguage', id: activeSong.id, language: code });
+          }}
+        />
+
+        <section className={styles.analysis} aria-label="Rhyme analysis">
+          <VowelLegend vowels={vowels} focusedVowel={focusedVowel} onFocusVowel={setFocusedVowel} />
+          <WordInspector word={hoveredWord} rhymesWith={rhymesWith} palette={palette} />
+          <div className={styles.scroll} lang={languageConfig(language).locale}>
+            {languageState.status === 'loading' && (
+              <p className={styles.status}>Loading {languageConfig(language).name}…</p>
+            )}
+            {languageState.status === 'error' && (
+              <p className={styles.status} role="alert">
+                Couldn't load {languageConfig(language).name}: {languageState.error.message}
+              </p>
+            )}
+            {lexicon && (
+              <RhymeView
+                lines={lines}
+                palette={palette}
+                focusedVowel={focusedVowel}
+                rhymes={mode === 'rhymes' ? rhymes : null}
+                onHoverWord={handleHoverWord}
+              />
+            )}
+          </div>
+        </section>
+      </main>
+
+      {notice && <Notice notice={notice} onDismiss={dismissNotice} />}
+
+      {fullscreen && (
+        <FullscreenView
+          onExit={() => setFullscreen(false)}
+          controls={<HighlightModeToggle mode={mode} onChange={setMode} />}
+        >
+          <div lang={languageConfig(language).locale}>
+            {lexicon ? (
+              <RhymeView
+                lines={lines}
+                palette={palette}
+                focusedVowel={focusedVowel}
+                rhymes={mode === 'rhymes' ? rhymes : null}
+                onHoverWord={handleHoverWord}
+                large
+              />
+            ) : (
+              <p className={styles.status}>Loading {languageConfig(language).name}…</p>
+            )}
+          </div>
+        </FullscreenView>
+      )}
+    </div>
+  );
 }
-
-export default App;

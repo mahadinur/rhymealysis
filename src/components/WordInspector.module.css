@@ -1,0 +1,67 @@
+.inspector {
+  /* Fixed height and a single line, so hovering never shifts the lyrics below. */
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.9rem;
+  height: 3rem;
+  padding: 0 1.5rem;
+  overflow: hidden;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-ui);
+}
+
+.hint,
+.note {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.word,
+.ipa,
+.badge,
+.nuclei {
+  flex-shrink: 0;
+}
+
+.word {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.ipa {
+  font-family: var(--font-ipa);
+  font-size: 1.05rem;
+  color: var(--text-muted);
+}
+
+.nuclei {
+  display: inline-flex;
+  gap: 0.35rem;
+}
+
+.nucleus {
+  padding: 0.05rem 0.35rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.3rem;
+  font-family: var(--font-ipa);
+  font-size: 1rem;
+}
+
+.partners {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.badge {
+  padding: 0.05rem 0.45rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}

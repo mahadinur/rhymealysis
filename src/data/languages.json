@@ -1,0 +1,672 @@
+{
+  "en_US": {
+    "code": "en_US",
+    "words": 125927,
+    "vowels": [
+      {
+        "key": "ə",
+        "example": "bus",
+        "share": 0.2146
+      },
+      {
+        "key": "ɪ",
+        "example": "min",
+        "share": 0.1227
+      },
+      {
+        "key": "i",
+        "example": "she",
+        "share": 0.1048
+      },
+      {
+        "key": "ɝ",
+        "example": "bur",
+        "share": 0.0883
+      },
+      {
+        "key": "ɛ",
+        "example": "bel",
+        "share": 0.0826
+      },
+      {
+        "key": "ɑ",
+        "example": "mar",
+        "share": 0.0771
+      },
+      {
+        "key": "æ",
+        "example": "man",
+        "share": 0.067
+      },
+      {
+        "key": "oʊ",
+        "example": "bro",
+        "share": 0.0589
+      },
+      {
+        "key": "eɪ",
+        "example": "che",
+        "share": 0.041
+      },
+      {
+        "key": "aɪ",
+        "example": "pri",
+        "share": 0.035
+      },
+      {
+        "key": "ɔ",
+        "example": "cor",
+        "share": 0.0347
+      },
+      {
+        "key": "u",
+        "example": "stu",
+        "share": 0.0296
+      },
+      {
+        "key": "ɪŋ",
+        "example": "ing",
+        "share": 0.0225
+      },
+      {
+        "key": "aʊ",
+        "example": "bow",
+        "share": 0.0104
+      },
+      {
+        "key": "ʊ",
+        "example": "good",
+        "share": 0.007
+      },
+      {
+        "key": "ɔɪ",
+        "example": "boy",
+        "share": 0.0039
+      }
+    ],
+    "accuracy": {
+      "heldOutWords": "2483",
+      "syllableCount": "92.8%",
+      "lastVowel": "86.4%",
+      "allVowels": "63.9%",
+      "phonemeErrorRate": "10.2%",
+      "trainedOn": "120047",
+      "rules": "98186"
+    }
+  },
+  "de": {
+    "code": "de",
+    "words": 696078,
+    "vowels": [
+      {
+        "key": "ə",
+        "example": "gehe",
+        "share": 0.224
+      },
+      {
+        "key": "a",
+        "example": "man",
+        "share": 0.1068
+      },
+      {
+        "key": "ɪ",
+        "example": "hin",
+        "share": 0.0797
+      },
+      {
+        "key": "ɛ",
+        "example": "besch",
+        "share": 0.0651
+      },
+      {
+        "key": "n̩",
+        "example": "enteisen",
+        "share": 0.0597
+      },
+      {
+        "key": "ɐ",
+        "example": "äußer",
+        "share": 0.0505
+      },
+      {
+        "key": "aɪ",
+        "example": "bei",
+        "share": 0.0407
+      },
+      {
+        "key": "ʊ",
+        "example": "durch",
+        "share": 0.0351
+      },
+      {
+        "key": "iː",
+        "example": "hie",
+        "share": 0.0326
+      },
+      {
+        "key": "aʊ",
+        "example": "lau",
+        "share": 0.0303
+      },
+      {
+        "key": "aː",
+        "example": "mal",
+        "share": 0.0283
+      },
+      {
+        "key": "ɔ",
+        "example": "mod",
+        "share": 0.0273
+      },
+      {
+        "key": "i",
+        "example": "design",
+        "share": 0.0223
+      },
+      {
+        "key": "eː",
+        "example": "gel",
+        "share": 0.019
+      },
+      {
+        "key": "oː",
+        "example": "hol",
+        "share": 0.0182
+      },
+      {
+        "key": "o",
+        "example": "auto",
+        "share": 0.0171
+      },
+      {
+        "key": "u",
+        "example": "coupe",
+        "share": 0.0148
+      },
+      {
+        "key": "l̩",
+        "example": "angel",
+        "share": 0.0143
+      },
+      {
+        "key": "e",
+        "example": "beton",
+        "share": 0.0137
+      },
+      {
+        "key": "uː",
+        "example": "blut",
+        "share": 0.0109
+      },
+      {
+        "key": "ʏ",
+        "example": "füll",
+        "share": 0.0106
+      },
+      {
+        "key": "iːɐ",
+        "example": "gier",
+        "share": 0.0096
+      },
+      {
+        "key": "ɛɐ",
+        "example": "erlös",
+        "share": 0.0095
+      },
+      {
+        "key": "ɔɪ",
+        "example": "heu",
+        "share": 0.0084
+      },
+      {
+        "key": "ɛː",
+        "example": "mäh",
+        "share": 0.0081
+      },
+      {
+        "key": "yː",
+        "example": "grün",
+        "share": 0.0078
+      },
+      {
+        "key": "øː",
+        "example": "höh",
+        "share": 0.0047
+      },
+      {
+        "key": "eːɐ",
+        "example": "her",
+        "share": 0.0041
+      },
+      {
+        "key": "œ",
+        "example": "knöpf",
+        "share": 0.004
+      },
+      {
+        "key": "aːɐ",
+        "example": "kar",
+        "share": 0.0032
+      },
+      {
+        "key": "ioː",
+        "example": "iod",
+        "share": 0.0026
+      },
+      {
+        "key": "m̩",
+        "example": "begeben",
+        "share": 0.0025
+      }
+    ],
+    "accuracy": {
+      "heldOutWords": "2500",
+      "syllableCount": "96.1%",
+      "lastVowel": "97.0%",
+      "allVowels": "88.5%",
+      "phonemeErrorRate": "2.5%",
+      "trainedOn": "120021",
+      "rules": "67902"
+    }
+  },
+  "fr_FR": {
+    "code": "fr_FR",
+    "words": 244711,
+    "vowels": [
+      {
+        "key": "a",
+        "example": "par",
+        "share": 0.2084
+      },
+      {
+        "key": "e",
+        "example": "gré",
+        "share": 0.1521
+      },
+      {
+        "key": "i",
+        "example": "tri",
+        "share": 0.1438
+      },
+      {
+        "key": "ɛ",
+        "example": "ver",
+        "share": 0.1053
+      },
+      {
+        "key": "ə",
+        "example": "fle",
+        "share": 0.0819
+      },
+      {
+        "key": "ɔ",
+        "example": "for",
+        "share": 0.0801
+      },
+      {
+        "key": "ɔ̃",
+        "example": "con",
+        "share": 0.0599
+      },
+      {
+        "key": "ɑ̃",
+        "example": "pan",
+        "share": 0.0582
+      },
+      {
+        "key": "y",
+        "example": "sur",
+        "share": 0.0408
+      },
+      {
+        "key": "u",
+        "example": "cou",
+        "share": 0.0254
+      },
+      {
+        "key": "ɛ̃",
+        "example": "min",
+        "share": 0.0186
+      },
+      {
+        "key": "o",
+        "example": "pro",
+        "share": 0.013
+      },
+      {
+        "key": "œ",
+        "example": "surf",
+        "share": 0.0059
+      },
+      {
+        "key": "ø",
+        "example": "feu",
+        "share": 0.0043
+      },
+      {
+        "key": "ɑ",
+        "example": "épelasse",
+        "share": 0.002
+      }
+    ],
+    "accuracy": {
+      "heldOutWords": "2500",
+      "syllableCount": "98.6%",
+      "lastVowel": "99.1%",
+      "allVowels": "97.4%",
+      "phonemeErrorRate": "0.9%",
+      "trainedOn": "119954",
+      "rules": "12660"
+    }
+  },
+  "fr_QC": {
+    "code": "fr_QC",
+    "words": 244668,
+    "vowels": [
+      {
+        "key": "a",
+        "example": "par",
+        "share": 0.2844
+      },
+      {
+        "key": "e",
+        "example": "gré",
+        "share": 0.1522
+      },
+      {
+        "key": "ɪ",
+        "example": "fil",
+        "share": 0.1218
+      },
+      {
+        "key": "ə",
+        "example": "fle",
+        "share": 0.0819
+      },
+      {
+        "key": "ɑɔ",
+        "example": "for",
+        "share": 0.0804
+      },
+      {
+        "key": "õũ",
+        "example": "con",
+        "share": 0.0598
+      },
+      {
+        "key": "ɑ̃",
+        "example": "sangle",
+        "share": 0.0416
+      },
+      {
+        "key": "ʏ",
+        "example": "sur",
+        "share": 0.0352
+      },
+      {
+        "key": "ɔ",
+        "example": "cas",
+        "share": 0.0296
+      },
+      {
+        "key": "ʊ",
+        "example": "cour",
+        "share": 0.0233
+      },
+      {
+        "key": "i",
+        "example": "tri",
+        "share": 0.0218
+      },
+      {
+        "key": "ẽĩ",
+        "example": "min",
+        "share": 0.0186
+      },
+      {
+        "key": "o",
+        "example": "pro",
+        "share": 0.0128
+      },
+      {
+        "key": "æ̃",
+        "example": "pan",
+        "share": 0.0117
+      },
+      {
+        "key": "œ",
+        "example": "surf",
+        "share": 0.0058
+      },
+      {
+        "key": "y",
+        "example": "mus",
+        "share": 0.0055
+      },
+      {
+        "key": "ãũ",
+        "example": "vamp",
+        "share": 0.0049
+      },
+      {
+        "key": "ø",
+        "example": "feu",
+        "share": 0.0043
+      },
+      {
+        "key": "u",
+        "example": "cou",
+        "share": 0.0022
+      },
+      {
+        "key": "ɑ",
+        "example": "épelasse",
+        "share": 0.002
+      }
+    ],
+    "accuracy": {
+      "heldOutWords": "2500",
+      "syllableCount": "97.8%",
+      "lastVowel": "98.3%",
+      "allVowels": "95.8%",
+      "phonemeErrorRate": "1.1%",
+      "trainedOn": "119934",
+      "rules": "14042"
+    }
+  },
+  "es_ES": {
+    "code": "es_ES",
+    "words": 595896,
+    "vowels": [
+      {
+        "key": "a",
+        "example": "cal",
+        "share": 0.3796
+      },
+      {
+        "key": "e",
+        "example": "des",
+        "share": 0.272
+      },
+      {
+        "key": "o",
+        "example": "col",
+        "share": 0.1689
+      },
+      {
+        "key": "i",
+        "example": "fin",
+        "share": 0.1143
+      },
+      {
+        "key": "u",
+        "example": "hum",
+        "share": 0.0332
+      },
+      {
+        "key": "ei",
+        "example": "deis",
+        "share": 0.0154
+      },
+      {
+        "key": "ai",
+        "example": "byte",
+        "share": 0.0134
+      },
+      {
+        "key": "au",
+        "example": "aun",
+        "share": 0.0025
+      }
+    ],
+    "accuracy": {
+      "heldOutWords": "2500",
+      "syllableCount": "100.0%",
+      "lastVowel": "100.0%",
+      "allVowels": "100.0%",
+      "phonemeErrorRate": "0.0%",
+      "trainedOn": "119792",
+      "rules": "756"
+    }
+  },
+  "es_MX": {
+    "code": "es_MX",
+    "words": 595885,
+    "vowels": [
+      {
+        "key": "a",
+        "example": "cal",
+        "share": 0.3796
+      },
+      {
+        "key": "e",
+        "example": "des",
+        "share": 0.272
+      },
+      {
+        "key": "o",
+        "example": "col",
+        "share": 0.1689
+      },
+      {
+        "key": "i",
+        "example": "fin",
+        "share": 0.1143
+      },
+      {
+        "key": "u",
+        "example": "hum",
+        "share": 0.0332
+      },
+      {
+        "key": "ei",
+        "example": "deis",
+        "share": 0.0154
+      },
+      {
+        "key": "ai",
+        "example": "byte",
+        "share": 0.0134
+      },
+      {
+        "key": "au",
+        "example": "aun",
+        "share": 0.0025
+      }
+    ],
+    "accuracy": {
+      "heldOutWords": "2500",
+      "syllableCount": "100.0%",
+      "lastVowel": "100.0%",
+      "allVowels": "100.0%",
+      "phonemeErrorRate": "0.0%",
+      "trainedOn": "119791",
+      "rules": "823"
+    }
+  },
+  "ru": {
+    "code": "ru",
+    "words": 417490,
+    "vowels": [
+      {
+        "key": "ɪ",
+        "example": "пере",
+        "share": 0.235
+      },
+      {
+        "key": "ə",
+        "example": "поло",
+        "share": 0.2104
+      },
+      {
+        "key": "ɐ",
+        "example": "кал",
+        "share": 0.1352
+      },
+      {
+        "key": "a",
+        "example": "ста",
+        "share": 0.0859
+      },
+      {
+        "key": "ɨ",
+        "example": "гру",
+        "share": 0.0767
+      },
+      {
+        "key": "ʊ",
+        "example": "уда",
+        "share": 0.0629
+      },
+      {
+        "key": "e",
+        "example": "сер",
+        "share": 0.0517
+      },
+      {
+        "key": "i",
+        "example": "при",
+        "share": 0.0451
+      },
+      {
+        "key": "o",
+        "example": "про",
+        "share": 0.0358
+      },
+      {
+        "key": "u",
+        "example": "бур",
+        "share": 0.0212
+      },
+      {
+        "key": "ɵ",
+        "example": "пер",
+        "share": 0.0174
+      },
+      {
+        "key": "æ",
+        "example": "мяч",
+        "share": 0.0109
+      },
+      {
+        "key": "ʉ",
+        "example": "плющ",
+        "share": 0.0071
+      },
+      {
+        "key": "ɛ",
+        "example": "стек",
+        "share": 0.0046
+      }
+    ],
+    "accuracy": {
+      "heldOutWords": "2500",
+      "syllableCount": "99.9%",
+      "lastVowel": "92.3%",
+      "allVowels": "70.6%",
+      "phonemeErrorRate": "4.4%",
+      "trainedOn": "119858",
+      "rules": "49777"
+    }
+  }
+}
