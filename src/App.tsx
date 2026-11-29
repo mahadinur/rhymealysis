@@ -19,12 +19,11 @@ import { createLexicon } from './lib/lexicon';
 import { findRhymes, rhymeOptionsFor } from './lib/rhymes';
 import { createShare, shareUrl } from './lib/shareApi';
 import { shareSnapshot, songTitle } from './lib/songs';
-import { SAMPLE_LYRICS } from './sampleLyrics';
 
 const MODE_STORAGE_KEY = 'highlightMode';
 
 export default function App() {
-  const [{ songs, activeId }, dispatch] = useSongs(SAMPLE_LYRICS);
+  const [{ songs, activeId }, dispatch] = useSongs();
   const activeSong = songs.find((song) => song.id === activeId) ?? songs[0]!;
   const deferredLyrics = useDeferredValue(activeSong.lyrics);
   const language = activeSong.language;
@@ -179,6 +178,9 @@ export default function App() {
               <p className={styles.status} role="alert">
                 Couldn't load {languageConfig(language).name}: {languageState.error.message}
               </p>
+            )}
+            {lexicon && !activeSong.lyrics.trim() && (
+              <p className={styles.status}>Your lyrics will show up here, colour-coded by sound.</p>
             )}
             {lexicon && (
               <RhymeView

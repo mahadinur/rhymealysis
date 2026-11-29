@@ -1,6 +1,7 @@
 import { createEvent, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
+import { RETIRED_SAMPLE_LYRICS } from './hooks/useSongs';
 import { SHARE_ID_PATTERN } from './lib/shares';
 import { testShareStore } from './test/setup';
 
@@ -83,6 +84,33 @@ describe('App', () => {
     );
   });
 
+  it('starts with an empty song and a hint where the colours will go', async () => {
+    render(<App />);
+    expect(screen.getByLabelText('Lyrics')).toHaveValue('');
+    expect(
+      await screen.findByText(/Your lyrics will show up here/, {}, { timeout: 10_000 }),
+    ).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Lyrics'), { target: { value: 'hello' } });
+    expect(screen.queryByText(/Your lyrics will show up here/)).not.toBeInTheDocument();
+  });
+
+  it('clears the old sample lyrics from a tab nobody edited, keeping real songs', () => {
+    localStorage.setItem(
+      'rhymealysis.songs',
+      JSON.stringify({
+        songs: [
+          { id: 'a', title: null, lyrics: RETIRED_SAMPLE_LYRICS, language: 'en_US' },
+          { id: 'b', title: null, lyrics: 'my own verse', language: 'en_US' },
+        ],
+        activeId: 'a',
+      }),
+    );
+    render(<App />);
+    expect(screen.getByLabelText('Lyrics')).toHaveValue('');
+    fireEvent.click(screen.getByRole('tab', { name: 'my own verse' }));
+    expect(screen.getByLabelText('Lyrics')).toHaveValue('my own verse');
+  });
+
   it('keeps separate lyrics in each tab', () => {
     render(<App />);
     const editor = () => screen.getByLabelText('Lyrics');
@@ -130,7 +158,7 @@ describe('App', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'New song' }));
     expect(screen.getAllByRole('tab')).toHaveLength(2);
-    fireEvent.click(screen.getByRole('button', { name: 'Close Untitled' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Close Untitled' }).at(-1)!);
     expect(screen.getAllByRole('tab')).toHaveLength(1);
     expect(confirm).not.toHaveBeenCalled();
   });
