@@ -13,6 +13,12 @@ describe('App', () => {
       songs: { title: string | null; lyrics: string }[];
     };
 
+  const languageMenu = () => screen.getByRole('combobox', { name: 'Language' });
+  const chooseLanguage = (name: string) => {
+    fireEvent.click(languageMenu());
+    fireEvent.click(screen.getByRole('option', { name }));
+  };
+
   it('colours lyrics once the dictionary has loaded, and saves them', async () => {
     const { container } = render(<App />);
     fireEvent.change(screen.getByLabelText('Lyrics'), { target: { value: 'the time of my life' } });
@@ -140,7 +146,7 @@ describe('App', () => {
 
   it('analyses each song in its own language', async () => {
     render(<App />);
-    fireEvent.change(screen.getByLabelText('Language'), { target: { value: 'es_MX' } });
+    chooseLanguage('Spanish (Mexico)');
     fireEvent.change(screen.getByLabelText('Lyrics'), { target: { value: 'corazón' } });
 
     // Split and coloured with Spanish pronunciations: co-ra-zón.
@@ -151,9 +157,9 @@ describe('App', () => {
 
     // A new tab starts in the same language; switching back to English re-analyses.
     fireEvent.click(screen.getByRole('button', { name: 'New song' }));
-    expect(screen.getByLabelText('Language')).toHaveValue('es_MX');
+    expect(languageMenu()).toHaveTextContent('Spanish (Mexico)');
     fireEvent.click(screen.getByRole('tab', { name: 'corazón' }));
-    fireEvent.change(screen.getByLabelText('Language'), { target: { value: 'en_US' } });
+    chooseLanguage('English (US)');
     expect(await screen.findByRole('button', { name: /^aɪ\s*my$/ })).toBeInTheDocument();
   });
 
@@ -268,7 +274,7 @@ describe('App', () => {
 
     it('makes a link to the song, and reuses it until the song changes', async () => {
       render(<App />);
-      fireEvent.change(screen.getByLabelText('Language'), { target: { value: 'es_MX' } });
+      chooseLanguage('Spanish (Mexico)');
       fireEvent.change(screen.getByLabelText('Lyrics'), { target: { value: 'mi corazón' } });
       const before = shareCalls().length;
 
@@ -316,7 +322,7 @@ describe('App', () => {
       const tab = await screen.findByRole('tab', { name: 'Mon refrain' });
       expect(tab).toHaveAttribute('aria-selected', 'true');
       expect(screen.getByLabelText('Lyrics')).toHaveValue("Je pense à l'amour");
-      expect(screen.getByLabelText('Language')).toHaveValue('fr_FR');
+      expect(languageMenu()).toHaveTextContent('French (France)');
       expect(screen.getByRole('status')).toHaveTextContent('Opened “Mon refrain”');
       expect(window.location.pathname).toBe('/');
       expect(screen.getAllByRole('tab')).toHaveLength(2);

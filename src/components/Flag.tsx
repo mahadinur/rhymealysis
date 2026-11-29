@@ -1,0 +1,102 @@
+import type { ReactNode } from 'react';
+import styles from './Flag.module.css';
+
+/** Horizontal bands, top to bottom (or left to right when `vertical`). */
+function bands(colours: readonly string[], vertical = false): ReactNode {
+  const size = (vertical ? 30 : 20) / colours.length;
+  return colours.map((fill, i) =>
+    vertical ? (
+      <rect key={i} x={i * size} width={size} height={20} fill={fill} />
+    ) : (
+      <rect key={i} y={i * size} width={30} height={size} fill={fill} />
+    ),
+  );
+}
+
+const STRIPE = 20 / 13;
+
+const UNITED_STATES = (
+  <>
+    <rect width={30} height={20} fill="#fff" />
+    {Array.from({ length: 7 }, (_, i) => (
+      <rect key={i} y={i * 2 * STRIPE} width={30} height={STRIPE} fill="#b22234" />
+    ))}
+    <rect width={12} height={7 * STRIPE} fill="#3c3b6e" />
+    {Array.from({ length: 12 }, (_, i) => (
+      <circle
+        key={i}
+        cx={1.5 + (i % 4) * 3 + (Math.floor(i / 4) % 2) * 1.5}
+        cy={1.8 + Math.floor(i / 4) * 3.4}
+        r={0.55}
+        fill="#fff"
+      />
+    ))}
+  </>
+);
+
+/** One simplified fleur-de-lis, drawn in a 10 × 10 box. */
+const LEFT_PETAL =
+  'M4.4 6.3C3 7 .8 6.6.6 4.6.5 3.2 2.2 2.6 2.9 3.8 2 3.8 1.8 4.9 2.6 5.4 3.3 5.8 4 5.6 4.4 5.2Z';
+const FLEUR = (
+  <>
+    <path d="M5 0C6.3 1.6 6.6 3.6 5.6 6H4.4C3.4 3.6 3.7 1.6 5 0Z" />
+    <path d={LEFT_PETAL} />
+    <path d={LEFT_PETAL} transform="matrix(-1 0 0 1 10 0)" />
+    <rect x={2.6} y={6} width={4.8} height={1} />
+    <path d="M4.4 7.2H5.6L6.6 9.6 5 8.7 3.4 9.6Z" />
+  </>
+);
+
+const QUEBEC = (
+  <>
+    <rect width={30} height={20} fill="#003da5" />
+    <rect x={13.5} width={3} height={20} fill="#fff" />
+    <rect y={8.5} width={30} height={3} fill="#fff" />
+    <g fill="#fff">
+      {[
+        [6.75, 4.25],
+        [23.25, 4.25],
+        [6.75, 15.75],
+        [23.25, 15.75],
+      ].map(([x, y]) => (
+        <g key={`${x},${y}`} transform={`translate(${x! - 2} ${y! - 2}) scale(0.4)`}>
+          {FLEUR}
+        </g>
+      ))}
+    </g>
+  </>
+);
+
+const MEXICO = (
+  <>
+    {bands(['#006847', '#fff', '#ce1126'], true)}
+    <ellipse cx={15} cy={9.6} rx={2} ry={2.4} fill="#8c5a2b" />
+    <path d="M12.4 11.4C13 13.2 17 13.2 17.6 11.4" fill="none" stroke="#006847" strokeWidth={0.9} />
+  </>
+);
+
+const FLAGS: Record<string, ReactNode> = {
+  en_US: UNITED_STATES,
+  de: bands(['#000', '#dd0000', '#ffce00']),
+  fr_FR: bands(['#0055a4', '#fff', '#ef4135'], true),
+  fr_QC: QUEBEC,
+  es_ES: (
+    <>
+      <rect width={30} height={20} fill="#aa151b" />
+      <rect y={5} width={30} height={10} fill="#f1bf00" />
+    </>
+  ),
+  es_MX: MEXICO,
+  ru: bands(['#fff', '#0039a6', '#d52b1e']),
+};
+
+/** The flag that stands for a language, as a small decorative image. */
+export function Flag({ code }: { code: string }) {
+  const flag = FLAGS[code];
+  if (!flag) return <span className={styles.flag} aria-hidden="true" />;
+  return (
+    <svg className={styles.flag} viewBox="0 0 30 20" aria-hidden="true" focusable="false">
+      {flag}
+    </svg>
+  );
+}

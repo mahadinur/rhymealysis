@@ -1,5 +1,6 @@
 import { AVAILABLE_LANGUAGES } from '../lib/languageCatalog';
 import { languageConfig } from '../lib/languages';
+import { LanguagePicker } from './LanguagePicker';
 import styles from './LyricsEditor.module.css';
 import { ShareButton } from './ShareButton';
 
@@ -27,18 +28,11 @@ export function LyricsEditor({
         </label>
         <div className={styles.actions}>
           <ShareButton onShare={onShare} disabled={!value.trim()} />
-          <select
-            className={styles.language}
-            aria-label="Language"
+          <LanguagePicker
+            languages={AVAILABLE_LANGUAGES}
             value={language}
-            onChange={(event) => onLanguageChange(event.target.value)}
-          >
-            {AVAILABLE_LANGUAGES.map((l) => (
-              <option key={l.code} value={l.code}>
-                {l.name}
-              </option>
-            ))}
-          </select>
+            onChange={onLanguageChange}
+          />
         </div>
       </div>
       <textarea

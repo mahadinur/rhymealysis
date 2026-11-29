@@ -1,0 +1,95 @@
+.picker {
+  position: relative;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.4rem 0.2rem 0.45rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.35rem;
+  background: var(--surface-raised);
+  color: var(--text);
+  font: 0.8rem var(--font-ui);
+  cursor: pointer;
+}
+
+.button:hover,
+.button[aria-expanded='true'] {
+  border-color: var(--accent);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.name {
+  white-space: nowrap;
+}
+
+.chevron {
+  width: 0.75rem;
+  height: 0.75rem;
+  color: var(--text-muted);
+  transition: transform 0.15s ease;
+}
+
+.button[aria-expanded='true'] .chevron {
+  transform: rotate(180deg);
+}
+
+.list {
+  position: absolute;
+  top: calc(100% + 0.3rem);
+  /* The menu sits at the right of the editor, so open leftwards. */
+  right: 0;
+  z-index: 20;
+  min-width: 100%;
+  max-height: min(20rem, 60vh);
+  margin: 0;
+  padding: 0.3rem;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.5rem;
+  background: var(--surface-raised);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
+  font: 0.85rem var(--font-ui);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.3rem;
+  color: var(--text);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.option[data-active] {
+  background: rgb(76 154 255 / 0.16);
+}
+
+.option[aria-selected='true'] {
+  font-weight: 600;
+}
+
+.check {
+  flex: none;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin-left: auto;
+  padding-left: 0.6rem;
+  box-sizing: content-box;
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
+}

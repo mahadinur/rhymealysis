@@ -1,0 +1,10 @@
+.flag {
+  display: block;
+  flex: none;
+  width: 1.3rem;
+  aspect-ratio: 3 / 2;
+  border-radius: 2px;
+  /* A faint edge so pale flags still read against the dark background. */
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.15);
+  overflow: hidden;
+}
