@@ -435,6 +435,41 @@ describe('App', () => {
       await vi.waitFor(() => expect(shareCalls().length - before).toBe(2));
     });
 
+    it('finds a shared song by its title and opens it in a new tab', async () => {
+      await testShareStore.create(
+        'Searchable',
+        JSON.stringify({
+          title: 'Velvet Thunder',
+          lyrics: 'rolling in the dark',
+          language: 'en_US',
+        }),
+      );
+      await testShareStore.index('Searchable', {
+        title: 'Velvet Thunder',
+        language: 'en_US',
+        createdAt: '2026-11-29T00:00:00Z',
+      });
+      render(<App />);
+      const box = screen.getByRole('combobox', { name: 'Search shared songs by title' });
+      fireEvent.change(box, { target: { value: 'velv' } });
+      const result = await screen.findByRole('option', { name: /Velvet Thunder/ });
+
+      fireEvent.click(result);
+      const tab = await screen.findByRole('tab', { name: 'Velvet Thunder' });
+      expect(tab).toHaveAttribute('aria-selected', 'true');
+      expect(screen.getByLabelText('Lyrics')).toHaveValue('rolling in the dark');
+      expect(screen.getByRole('status')).toHaveTextContent('Opened “Velvet Thunder” from search');
+      expect(box).toHaveValue('');
+    });
+
+    it('says when no shared song matches', async () => {
+      render(<App />);
+      fireEvent.change(screen.getByRole('combobox', { name: 'Search shared songs by title' }), {
+        target: { value: 'zzqx' },
+      });
+      expect(await screen.findByText('No shared songs called “zzqx”.')).toBeInTheDocument();
+    });
+
     it("can't share an empty song", () => {
       render(<App />);
       fireEvent.change(screen.getByLabelText('Lyrics'), { target: { value: '   ' } });

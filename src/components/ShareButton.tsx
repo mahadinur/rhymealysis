@@ -172,7 +172,10 @@ export function ShareButton({ onShare, disabled }: ShareButtonProps) {
               </span>
             </button>
           </div>
-          <p className={styles.note}>Anyone with the link can open a copy of these lyrics.</p>
+          <p className={styles.note}>
+            Anyone with the link can open a copy of these lyrics, and anyone can find them by their
+            title in search.
+          </p>
           <span className={styles.visuallyHidden} aria-live="polite">
             {feedback?.kind === 'copied'
               ? 'Link copied to clipboard'

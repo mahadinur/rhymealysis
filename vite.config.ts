@@ -15,8 +15,9 @@ function readBody(request: IncomingMessage): Promise<string> {
 }
 
 /**
- * Serves the share API (api/share.ts on Vercel) and share-link pages
- * (api/share-page.ts) from the dev server, so sharing works with `npm run dev`.
+ * Serves the share and search APIs (api/share.ts, api/search.ts on Vercel) and
+ * share-link pages (api/share-page.ts) from the dev server, so sharing works
+ * with `npm run dev`.
  * Shares are kept in memory unless Upstash credentials are in .env.local
  * (e.g. from `vercel env pull`).
  */
@@ -35,6 +36,22 @@ function shareApiForDevelopment(): Plugin {
             new Request(url),
             storeFromEnvironment(),
             async () => server.transformIndexHtml(req.url!, await readFile('index.html', 'utf8')),
+          );
+          res.statusCode = response.status;
+          response.headers.forEach((value, key) => res.setHeader(key, value));
+          res.end(await response.text());
+        } catch (error) {
+          next(error);
+        }
+      });
+      server.middlewares.use(async (req, res, next) => {
+        if (!req.url?.startsWith('/api/search')) return next();
+        try {
+          const { handleSearchRequest } = await server.ssrLoadModule('/server/searchHandler.ts');
+          const { storeFromEnvironment } = await server.ssrLoadModule('/server/store.ts');
+          const response: Response = await handleSearchRequest(
+            new Request(new URL(req.url, 'http://localhost')),
+            storeFromEnvironment(),
           );
           res.statusCode = response.status;
           response.headers.forEach((value, key) => res.setHeader(key, value));

@@ -43,6 +43,14 @@
   color: #fff;
 }
 
+.headerSearch {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+  width: 100%;
+  min-width: 0;
+}
+
 .headerActions {
   grid-column: 3;
   justify-self: end;
@@ -97,5 +105,19 @@
   .headerActions {
     grid-column: 1;
     justify-self: center;
+  }
+
+  .title {
+    grid-row: 1;
+  }
+
+  /* On phones: under the title and buttons, full width. */
+  .headerSearch {
+    grid-row: 3;
+    justify-self: stretch;
+  }
+
+  .headerSearch > * {
+    width: 100%;
   }
 }

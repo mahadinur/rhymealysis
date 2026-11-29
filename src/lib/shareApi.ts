@@ -1,4 +1,5 @@
 /** Talking to the share API (server/shareHandler.ts) from the app. */
+import type { SearchResult } from './search';
 import { validateSharedSong, type SharedSong } from './shares';
 
 async function errorFrom(response: Response): Promise<Error> {
@@ -30,6 +31,14 @@ export async function fetchShare(id: string): Promise<SharedSong> {
   const song = validateSharedSong(await response.json());
   if (typeof song === 'string') throw new Error('This shared song couldn’t be read.');
   return song;
+}
+
+/** Shared songs whose titles match the query. */
+export async function searchShares(query: string, signal?: AbortSignal): Promise<SearchResult[]> {
+  const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`, { signal });
+  if (!response.ok) throw await errorFrom(response);
+  const { results } = (await response.json()) as { results: SearchResult[] };
+  return results;
 }
 
 export const shareUrl = (id: string, origin = window.location.origin) => `${origin}/s/${id}`;

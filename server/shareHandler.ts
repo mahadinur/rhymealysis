@@ -1,7 +1,7 @@
 /**
  * The share API:
  *
- *   POST /api/share          { title, lyrics, language }  → 201 { id }
+ *   POST /api/share          { title, lyrics, language }  → 201 { id }  (and added to search)
  *   GET  /api/share?id=<id>                                → 200 { title, lyrics, language }
  *
  * Shared songs are snapshots: they never change, so reads can be cached.
@@ -13,6 +13,7 @@ import {
   validateSharedSong,
   type SharedSong,
 } from '../src/lib/shares.js';
+import { embedTitle } from './sharePage.js';
 import type { ShareStore } from './store.js';
 
 /** Generous upper bound on a request body: the lyrics limit plus room for JSON escaping. */
@@ -49,11 +50,20 @@ async function create(request: Request, store: ShareStore): Promise<Response> {
     return error("You've shared a lot of songs in a short time. Try again in a few minutes.", 429);
   }
 
-  const value = JSON.stringify({ ...song, createdAt: new Date().toISOString() });
+  const createdAt = new Date().toISOString();
+  const value = JSON.stringify({ ...song, createdAt });
   // A clash between two random 10-character IDs is astronomically unlikely, but check anyway.
   for (let attempt = 0; attempt < 5; attempt++) {
     const id = newShareId();
-    if (await store.create(id, value)) return json({ id }, 201);
+    if (await store.create(id, value)) {
+      try {
+        await store.index(id, { title: embedTitle(song), language: song.language, createdAt });
+      } catch (cause) {
+        // The link works without it; it just won't turn up in search.
+        console.error('Couldn’t add a share to search:', cause);
+      }
+      return json({ id }, 201);
+    }
   }
   return error("Couldn't create a link. Please try again.", 500);
 }

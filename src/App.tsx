@@ -13,6 +13,7 @@ import { LyricsEditor } from './components/LyricsEditor';
 import { Notice, type NoticeMessage } from './components/Notice';
 import { PaneResizer } from './components/PaneResizer';
 import { RhymeView } from './components/RhymeView';
+import { SearchBar } from './components/SearchBar';
 import { SongTabs } from './components/SongTabs';
 import { VowelLegend } from './components/VowelLegend';
 import { WordInspector } from './components/WordInspector';
@@ -26,7 +27,9 @@ import { languageVowels } from './lib/languageCatalog';
 import { languageConfig } from './lib/languages';
 import { createLexicon } from './lib/lexicon';
 import { findRhymes, rhymeOptionsFor } from './lib/rhymes';
-import { createShare, shareUrl } from './lib/shareApi';
+import { createShare, fetchShare, shareUrl } from './lib/shareApi';
+import type { SearchResult } from './lib/search';
+import type { SharedSong } from './lib/shares';
 import { shareSnapshot, songTitle } from './lib/songs';
 
 const MODE_STORAGE_KEY = 'highlightMode';
@@ -44,18 +47,27 @@ export default function App() {
   const [notice, setNotice] = useState<NoticeMessage | null>(null);
   const dismissNotice = useCallback(() => setNotice(null), []);
 
+  /** Opens a shared song in a new tab (or goes to it, if it's already open). */
+  const openShared = (shareId: string, song: SharedSong, from: string) => {
+    setHoveredId(null);
+    setFocusedVowel(null);
+    dispatch({ type: 'openShared', id: newSongId(), shareId, song });
+    setNotice({ kind: 'info', text: `Opened “${songTitle({ id: '', ...song })}” ${from}.` });
+  };
+
   useSharedLink(
-    (shareId, song) => {
-      setHoveredId(null);
-      setFocusedVowel(null);
-      dispatch({ type: 'openShared', id: newSongId(), shareId, song });
-      setNotice({
-        kind: 'info',
-        text: `Opened “${songTitle({ id: '', ...song })}” from a shared link.`,
-      });
-    },
+    (shareId, song) => openShared(shareId, song, 'from a shared link'),
     (message) => setNotice({ kind: 'error', text: `Couldn’t open that link: ${message}` }),
   );
+
+  const openSearchResult = async (result: SearchResult) => {
+    try {
+      openShared(result.id, await fetchShare(result.id), 'from search');
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      setNotice({ kind: 'error', text: `Couldn’t open “${result.title}”: ${message}` });
+    }
+  };
 
   /** Makes a link for the current song, reusing the last one if the song hasn't changed. */
   const shareSong = async () => {
@@ -154,6 +166,9 @@ export default function App() {
   return (
     <div className={styles.app}>
       <header className={styles.header}>
+        <div className={styles.headerSearch}>
+          <SearchBar onOpen={openSearchResult} />
+        </div>
         <h1 className={styles.title}>
           <img
             className={styles.logo}
