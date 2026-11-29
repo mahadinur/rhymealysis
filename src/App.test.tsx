@@ -1,6 +1,7 @@
-import { createEvent, fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
+import { SETTLE_MS } from './components/SongTabs';
 import { RETIRED_SAMPLE_LYRICS } from './hooks/useSongs';
 import { SHARE_ID_PATTERN } from './lib/shares';
 import { testShareStore } from './test/setup';
@@ -205,39 +206,70 @@ describe('App', () => {
       expect(tabNames()).toEqual(['one', 'two', 'three']);
     };
 
-    const dataTransfer = () => ({
-      effectAllowed: '',
-      dropEffect: '',
-      setData: vi.fn(),
-      getData: vi.fn(),
-    });
+    /** Lays the tabs out side by side: 100px wide, 4px apart. */
+    const layOutTabs = () =>
+      screen.getAllByRole('tab').forEach((tab, i) => {
+        vi.spyOn(tab.closest('[data-tab]')!, 'getBoundingClientRect').mockReturnValue(
+          DOMRect.fromRect({ x: i * 104, y: 0, width: 100, height: 30 }),
+        );
+      });
 
-    /** Drags tab `from` over one half of tab `onto` and drops it there. */
-    const drag = (from: string, onto: string, half: 'left' | 'right') => {
-      const source = screen.getByRole('tab', { name: from }).parentElement!;
-      const target = screen.getByRole('tab', { name: onto }).parentElement!;
-      vi.spyOn(target, 'getBoundingClientRect').mockReturnValue(
-        DOMRect.fromRect({ x: 100, y: 0, width: 100, height: 30 }),
-      );
-      const transfer = dataTransfer();
-      fireEvent.dragStart(source, { dataTransfer: transfer });
-      // jsdom has no DragEvent, so set the pointer position on the event by hand.
-      const over = createEvent.dragOver(target, { dataTransfer: transfer });
-      Object.defineProperty(over, 'clientX', { value: half === 'right' ? 190 : 110 });
-      fireEvent(target, over);
-      fireEvent.drop(target, { dataTransfer: transfer });
-      fireEvent.dragEnd(source, { dataTransfer: transfer });
+    /** A pointer event at `clientX` (set by hand: jsdom's events may not carry it). */
+    const pointer = (type: string, target: EventTarget, clientX: number) => {
+      const event = new Event(type, { bubbles: true, cancelable: true });
+      Object.assign(event, { clientX, button: 0, pointerType: 'mouse' });
+      fireEvent(target as Element, event);
     };
 
-    it('moves a tab by dragging it', () => {
+    /** Drags tab `from` by the mouse to `toX`, and lets go (or presses Escape first). */
+    const drag = (from: string, toX: number, { cancel = false } = {}) => {
+      layOutTabs();
+      const startX = tabNames().indexOf(from) * 104 + 50; // its middle
+      pointer('pointerdown', screen.getByRole('tab', { name: from }), startX);
+      pointer('pointermove', window, startX + 10);
+      pointer('pointermove', window, toX);
+      if (cancel) fireEvent.keyDown(window, { key: 'Escape' });
+      pointer('pointerup', window, toX);
+    };
+
+    /** Over the left or right half of the tab at `index`. */
+    const over = (index: number, half: 'left' | 'right') =>
+      index * 104 + (half === 'left' ? 10 : 90);
+
+    it('moves a tab by dragging it, sliding the others out of the way', async () => {
       threeSongs();
-      drag('one', 'three', 'right');
-      expect(tabNames()).toEqual(['two', 'three', 'one']);
-      drag('one', 'two', 'left');
-      expect(tabNames()).toEqual(['one', 'two', 'three']);
-      drag('three', 'two', 'left');
-      expect(tabNames()).toEqual(['one', 'three', 'two']);
+      layOutTabs();
+      // Mid-drag: "one" follows the pointer and the tabs it passed move left to make room.
+      pointer('pointerdown', screen.getByRole('tab', { name: 'one' }), 50);
+      pointer('pointermove', window, 60);
+      pointer('pointermove', window, over(2, 'right'));
+      const tabOf = (name: string) => screen.getByRole('tab', { name }).closest('[data-tab]')!;
+      expect(tabOf('one')).toHaveAttribute('data-lifted');
+      expect((tabOf('one') as HTMLElement).style.translate).toBe('208px'); // to the far end, no further
+      expect((tabOf('two') as HTMLElement).style.translate).toBe('-104px');
+      expect((tabOf('three') as HTMLElement).style.translate).toBe('-104px');
+      pointer('pointerup', window, over(2, 'right'));
+      await vi.waitFor(() => expect(tabNames()).toEqual(['two', 'three', 'one']));
+
+      drag('one', over(0, 'left'));
+      await vi.waitFor(() => expect(tabNames()).toEqual(['one', 'two', 'three']));
+      drag('three', over(1, 'left'));
+      await vi.waitFor(() => expect(tabNames()).toEqual(['one', 'three', 'two']));
       expect(savedSongs().songs.map((s) => s.lyrics)).toEqual(['one', 'three', 'two']);
+      // The dragged tab is selected, as in a browser's tab bar.
+      expect(screen.getByRole('tab', { name: 'three' })).toHaveAttribute('aria-selected', 'true');
+    });
+
+    it('treats a press without movement as a click, and Escape as cancelling a drag', async () => {
+      threeSongs();
+      drag('one', 53); // moved 3px: not a drag
+      fireEvent.click(screen.getByRole('tab', { name: 'one' }));
+      expect(screen.getByRole('tab', { name: 'one' })).toHaveAttribute('aria-selected', 'true');
+      expect(tabNames()).toEqual(['one', 'two', 'three']);
+
+      drag('one', over(2, 'right'), { cancel: true });
+      await new Promise((resolve) => setTimeout(resolve, SETTLE_MS + 50));
+      expect(tabNames()).toEqual(['one', 'two', 'three']);
     });
 
     it('moves the selected tab with Alt + arrow keys', () => {

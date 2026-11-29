@@ -32,7 +32,6 @@
   border-bottom: 0;
   border-radius: 0.5rem 0.5rem 0 0;
   color: var(--text-muted);
-  transition: background-color 120ms ease;
 }
 
 .tab:hover {
@@ -117,29 +116,62 @@
 }
 
 /* Dragging to reorder */
-.tab[draggable='true'] {
-  cursor: grab;
+.tab {
+  /* Tabs slide aside to make room for one being dragged. */
+  transition:
+    background-color 120ms ease,
+    translate 180ms cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 160ms ease;
 }
 
-.tab[data-dragging] {
-  opacity: 0.4;
+.tabs[data-dragging] {
+  cursor: grabbing;
+  user-select: none;
 }
 
-.tab[data-drop]::before {
-  content: '';
-  position: absolute;
-  top: 0.25rem;
-  bottom: 0.25rem;
-  width: 3px;
-  border-radius: 2px;
-  background: var(--accent);
-  pointer-events: none;
+.tabs[data-dragging] .tab,
+.tabs[data-dragging] .label {
+  cursor: grabbing;
 }
 
-.tab[data-drop='before']::before {
-  left: 0;
+/* The dragged tab follows the pointer exactly, raised above the others. */
+.tab[data-lifted],
+.tab[data-settling] {
+  z-index: 2;
+  border-color: var(--border-strong);
+  background: var(--surface-raised);
+  color: var(--text);
+  box-shadow: 0 8px 20px rgb(0 0 0 / 0.45);
 }
 
-.tab[data-drop='after']::before {
-  right: 0;
+.tab[data-lifted] {
+  transition:
+    background-color 120ms ease,
+    box-shadow 160ms ease;
+  scale: 1.03;
+}
+
+/* Dropped: glides into its new place. */
+.tab[data-settling] {
+  transition:
+    translate 160ms cubic-bezier(0.2, 0, 0, 1),
+    scale 160ms ease,
+    box-shadow 160ms ease;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
+}
+
+.tabs[data-instant] .tab {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab,
+  .tab[data-lifted],
+  .tab[data-settling] {
+    transition: none;
+  }
+
+  .tab[data-lifted] {
+    scale: none;
+  }
 }
