@@ -1,4 +1,5 @@
 import react from '@vitejs/plugin-react';
+import { readFile } from 'node:fs/promises';
 import type { IncomingMessage } from 'node:http';
 import { loadEnv, type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
@@ -14,14 +15,34 @@ function readBody(request: IncomingMessage): Promise<string> {
 }
 
 /**
- * Serves the share API (api/share.ts on Vercel) from the dev server, so sharing
- * works with `npm run dev`. Shares are kept in memory unless Upstash credentials
- * are in .env.local (e.g. from `vercel env pull`).
+ * Serves the share API (api/share.ts on Vercel) and share-link pages
+ * (api/share-page.ts) from the dev server, so sharing works with `npm run dev`.
+ * Shares are kept in memory unless Upstash credentials are in .env.local
+ * (e.g. from `vercel env pull`).
  */
 function shareApiForDevelopment(): Plugin {
   return {
     name: 'rhymealysis:share-api',
     configureServer(server) {
+      // Share links get their preview tags, as api/share-page.ts does on Vercel.
+      server.middlewares.use(async (req, res, next) => {
+        if (req.method !== 'GET' || !/^\/s\/[^/?]+\/?(\?|$)/.test(req.url ?? '')) return next();
+        try {
+          const { handleSharePage } = await server.ssrLoadModule('/server/sharePage.ts');
+          const { storeFromEnvironment } = await server.ssrLoadModule('/server/store.ts');
+          const url = new URL(req.url!, `http://${req.headers.host ?? 'localhost'}`);
+          const response: Response = await handleSharePage(
+            new Request(url),
+            storeFromEnvironment(),
+            async () => server.transformIndexHtml(req.url!, await readFile('index.html', 'utf8')),
+          );
+          res.statusCode = response.status;
+          response.headers.forEach((value, key) => res.setHeader(key, value));
+          res.end(await response.text());
+        } catch (error) {
+          next(error);
+        }
+      });
       server.middlewares.use(async (req, res, next) => {
         if (!req.url?.startsWith('/api/share')) return next();
         try {

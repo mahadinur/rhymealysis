@@ -1,12 +1,25 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [{ "source": "/s/:id", "destination": "/index.html" }],
+  "rewrites": [
+    {
+      "source": "/s/:id",
+      "destination": "/api/share-page?id=:id"
+    }
+  ],
   "headers": [
     {
       "source": "/lang/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/share-page.ts": {
+      "includeFiles": "dist/index.html"
+    }
+  }
 }

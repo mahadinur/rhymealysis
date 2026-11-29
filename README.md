@@ -57,8 +57,9 @@ Then open <http://localhost:3000>.
 
 ## Deploying to Vercel
 
-Rhymealysis is a static Vite app plus one small serverless function (`api/share.ts`) that stores
-shared songs in **Upstash Redis**.
+Rhymealysis is a static Vite app plus two small serverless functions: `api/share.ts` stores
+shared songs in **Upstash Redis**, and `api/share-page.ts` serves share links (`/s/<id>`) with
+Open Graph tags, so Discord and other apps show the song's name and opening lyrics in a preview.
 
 1. **Push the project to GitHub** (commit everything, including `public/lang`).
 2. **Import it in Vercel**: [vercel.com/new](https://vercel.com/new) → pick the repository. Vercel
