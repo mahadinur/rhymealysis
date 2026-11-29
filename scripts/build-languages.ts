@@ -5,8 +5,9 @@
  *   npm run build:languages -- <source folder…> [language codes…] [--vowels-only]
  *
  * Each language's word list is looked for in the source folders: ipa-dict's
- * data folder has `<code>.txt` for most languages; Russian comes from WikiPron
- * (`rus_cyrl_narrow.tsv`, from https://github.com/CUNY-CL/wikipron/tree/master/data/scrape/tsv).
+ * data folder has `<code>.txt` for most languages; Russian and Polish come from WikiPron
+ * (`rus_cyrl_narrow.tsv`, `pol_latn_broad.tsv`, from
+ * https://github.com/CUNY-CL/wikipron/tree/master/data/scrape/tsv).
  *
  * For each language it writes, into public/lang:
  *   <code>.dict.txt.gz  the word list (word<TAB>IPA, first pronunciation only)
@@ -124,6 +125,42 @@ function chooseTranscription(
   });
 }
 
+/**
+ * For WikiPron lists without stress to go by (Polish): avoid variants ending in
+ * `avoidFinal`, then prefer ones with more of `prefer`, then the most typical sounds.
+ */
+function choosePlainVariant(
+  variants: readonly string[],
+  source: WikiPronSource,
+  soundFrequency: ReadonlyMap<string, number>,
+): string {
+  const { avoidFinal, prefer } = source.variants ?? {};
+  const score = (ipa: string): number[] => {
+    const chars = Array.from(ipa);
+    const typicality =
+      chars.reduce((sum, c) => sum + Math.log(soundFrequency.get(c) ?? 1), 0) / chars.length;
+    return [
+      avoidFinal && ipa.endsWith(avoidFinal) ? 1 : 0,
+      prefer ? -ipa.split(prefer).length : 0,
+      -typicality,
+    ];
+  };
+  const better = (a: number[], b: number[]) => {
+    const i = a.findIndex((x, k) => x !== b[k]);
+    return i >= 0 && a[i]! < b[i]!;
+  };
+  return variants.reduce((best, ipa) => (better(score(ipa), score(best)) ? ipa : best));
+}
+
+/** A WikiPron transcription ("lʲ ʊ b o fʲ": spaces separate sounds) as one string. */
+function wikipronIpa(text: string, source: WikiPronSource): string {
+  return text
+    .replace(/⁽[^⁾]*⁾/g, '') // ⁽ʲ⁾ marks an optional sound
+    .split(/\s+/)
+    .flatMap((sound) => (source.replace?.[sound] ?? sound).split(' '))
+    .join('');
+}
+
 function readWordList(path: string, language: LanguageConfig): Entry[] {
   const lines = readFileSync(path, 'utf8').split(/\r?\n/);
   const variants = new Map<string, string[]>();
@@ -137,20 +174,17 @@ function readWordList(path: string, language: LanguageConfig): Entry[] {
     if (/\s/.test(word)) continue;
 
     const ipa = wikipron
-      ? // "lʲ ʊ b o fʲ": spaces separate sounds; ⁽ʲ⁾ marks an optional one.
-        line
-          .slice(tab + 1)
-          .replace(/⁽[^⁾]*⁾/g, '')
-          .replace(/\s+/g, '')
+      ? wikipronIpa(line.slice(tab + 1), wikipron)
       : line
           .slice(tab + 1)
           .split(/\/\s*,\s*\//)[0]!
           .replace(/^\s*\/|\/\s*$/g, '')
           .trim();
     if (!ipa) continue;
-    if (!variants.has(word)) variants.set(word, []);
-    variants.get(word)!.push(ipa);
     if (wikipron) for (const c of ipa) soundFrequency.set(c, (soundFrequency.get(c) ?? 0) + 1);
+    const list = variants.get(word) ?? [];
+    variants.set(word, list);
+    if (!list.includes(ipa)) list.push(ipa);
   }
 
   const entries: Entry[] = [];
@@ -164,6 +198,8 @@ function readWordList(path: string, language: LanguageConfig): Entry[] {
     let ipa = list[0]!;
     if (wikipron?.stressedVowels) {
       ipa = markStress(chooseTranscription(list, wikipron, soundFrequency), wikipron);
+    } else if (wikipron && list.length > 1) {
+      ipa = choosePlainVariant(list, wikipron, soundFrequency);
     }
     add(word, ipa);
     // Russian ё is usually written е; make the word findable both ways.

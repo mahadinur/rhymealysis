@@ -137,4 +137,23 @@ describe('findRhymes in other languages', () => {
     expect(rhymingWords('Горит звезда\nи навсегда', 'ru')).toEqual(['звезда', 'навсегда:.xx']);
     expect(rhymingWords('Я иду домой\nпо дороге с тобой', 'ru')).toEqual(['домой', 'тобой']);
   });
+
+  it('Polish: rhymes from the next-to-last syllable', () => {
+    expect(rhymingWords('Kocham cię nad życie\nmówię to skrycie', 'pl')).toEqual([
+      'życie',
+      'skrycie',
+    ]);
+    // All three vowels match (a-e-a), so the whole word rhymes.
+    expect(rhymingWords('W sercu mam marzenia\nktóre nie mają znaczenia', 'pl')).toEqual([
+      'marzenia',
+      'znaczenia',
+    ]);
+    // Extended back across words while the vowels match: "przez noc" / "(so)bie moc".
+    expect(rhymingWords('Idę przez noc\nczuję w sobie moc', 'pl')).toEqual([
+      'przez',
+      'noc',
+      'sobie:.x',
+      'moc',
+    ]);
+  });
 });

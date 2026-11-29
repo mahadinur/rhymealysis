@@ -88,6 +88,7 @@ const FLAGS: Record<string, ReactNode> = {
   ),
   es_MX: MEXICO,
   ru: bands(['#fff', '#0039a6', '#d52b1e']),
+  pl: bands(['#fff', '#dc143c']),
 };
 
 /** The flag that stands for a language, as a small decorative image. */

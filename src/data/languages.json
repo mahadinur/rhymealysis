@@ -668,5 +668,50 @@
       "trainedOn": "119858",
       "rules": "49777"
     }
+  },
+  "pl": {
+    "code": "pl",
+    "words": 146081,
+    "vowels": [
+      {
+        "key": "a",
+        "example": "kar",
+        "share": 0.282
+      },
+      {
+        "key": "ɔ",
+        "example": "gro",
+        "share": 0.2301
+      },
+      {
+        "key": "ɛ",
+        "example": "prze",
+        "share": 0.195
+      },
+      {
+        "key": "ɘ",
+        "example": "przy",
+        "share": 0.1112
+      },
+      {
+        "key": "i",
+        "example": "lis",
+        "share": 0.1082
+      },
+      {
+        "key": "u",
+        "example": "kur",
+        "share": 0.0734
+      }
+    ],
+    "accuracy": {
+      "heldOutWords": "2500",
+      "syllableCount": "99.6%",
+      "lastVowel": "99.6%",
+      "allVowels": "98.9%",
+      "phonemeErrorRate": "0.4%",
+      "trainedOn": "120120",
+      "rules": "4370"
+    }
   }
 }

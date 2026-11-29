@@ -55,6 +55,19 @@ export interface LanguageConfig {
     unreliableFinal?: string;
     /** Of those, ones that can also appear unstressed elsewhere (Russian ю after й). */
     unreliable?: string;
+    /**
+     * Rare or old-fashioned ways of writing a sound, and the usual way
+     * (Polish ɨ → ɘ for "y"), so the whole word list transcribes alike.
+     * The usual way may be several sounds, space-separated.
+     */
+    replace?: Readonly<Record<string, string>>;
+    /** How to choose between a word's transcriptions when stress doesn't decide. */
+    variants?: {
+      /** Avoid ones ending in this sound (Polish final ę is said "e", not "ew̃"). */
+      avoidFinal?: string;
+      /** Otherwise prefer ones with more of this sound (Polish ą/ę before s, z: "ow̃", not "on"). */
+      prefer?: string;
+    };
   };
 }
 
@@ -154,6 +167,37 @@ export const LANGUAGES: readonly LanguageConfig[] = [
     },
     functionWords:
       'и в во не на я он она оно они мы вы ты что с со как а но к ко по из у за от о об же бы ли то мне меня тебя мой моя твой твоя',
+  },
+  {
+    code: 'pl',
+    name: 'Polish',
+    nativeName: 'Polski',
+    locale: 'pl',
+    phonology: {},
+    // Polish stress is almost always on the next-to-last syllable.
+    marksStress: false,
+    unmarkedStress: 'penultimate',
+    letterGroups: 'ch cz dz dź dż rz sz',
+    source: {
+      file: 'pol_latn_broad.tsv',
+      format: 'wikipron',
+      replace: {
+        ɨ: 'ɘ',
+        ɫ: 'w',
+        e: 'ɛ',
+        o: 'ɔ',
+        r̝: 'ʐ',
+        ɒ: 'ɔ',
+        é: 'ɛ',
+        ã: 'a',
+        ɛ̃: 'ɛ w̃',
+        ɔ̃: 'ɔ w̃',
+        '‿': '',
+      },
+      variants: { avoidFinal: 'w̃', prefer: 'w̃' },
+    },
+    functionWords:
+      'i w we z ze na nie się to że do o a ale jak co od po za u tak już mi mnie ja ty on ona ono my wy oni one ich jest był być ten ta te tym tej mój moja twój twoja jej go mu',
   },
 ];
 

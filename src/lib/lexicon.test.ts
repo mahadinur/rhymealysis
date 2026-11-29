@@ -84,6 +84,24 @@ describe('Russian', () => {
   });
 });
 
+describe('Polish', () => {
+  const polish = testLexicon('pl');
+
+  it('uses the standard pronunciation when Wiktionary lists several', () => {
+    expect(polish.lookup('szczęście')?.ipa).toBe('ʂt͡ʂɛw̃ɕt͡ɕɛ');
+    expect(polish.lookup('idę')?.ipa).toBe('idɛ'); // final ę is said "e"
+    expect(polish.lookup('rzeka')?.ipa).toBe('ʐɛka');
+    expect(polish.lookup('słowo')?.ipa).toBe('swɔvɔ');
+  });
+
+  it('splits spelling, keeping letter groups like "rz" and "cz" together', () => {
+    const split = (word: string) => polish.splitSpelling(word, polish.lookup(word)!);
+    expect(split('marzenia')).toEqual(['ma', 'rze', 'nia']);
+    expect(split('szczęście')).toEqual(['szczę', 'ście']);
+    expect(split('chrząszcz')).toEqual(['chrząszcz']);
+  });
+});
+
 describe('splitting spelling', () => {
   it('uses the hand-tuned rules for English, and the general splitter when they give up', () => {
     expect(split('en_US', 'accommodated')).toEqual(['ac', 'com', 'mo', 'da', 'ted']);
@@ -108,6 +126,7 @@ describe('bundled language data', () => {
       'es_ES',
       'es_MX',
       'ru',
+      'pl',
     ]);
     for (const { code } of AVAILABLE_LANGUAGES) {
       expect(testLanguage(code).words.size, code).toBeGreaterThan(50_000);
