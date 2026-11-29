@@ -59,6 +59,15 @@ describe('songsReducer', () => {
     expect(songsReducer(two, { type: 'rename', id: 'b', title: '  ' }).songs[1]!.title).toBeNull();
   });
 
+  it('reopens a closed song where it was, selected', () => {
+    const closed = songsReducer(two, { type: 'close', id: 'a', replacementId: 'z' });
+    const song = two.songs[0]!;
+    const back = songsReducer(closed, { type: 'reopen', song, index: 0, replacementId: 'z' });
+    expect(back).toEqual({ ...two, activeId: 'a' });
+    // Reopening twice does nothing.
+    expect(songsReducer(back, { type: 'reopen', song, index: 0, replacementId: 'z' })).toBe(back);
+  });
+
   it('selects the neighbouring tab when the active one closes', () => {
     expect(songsReducer(two, { type: 'close', id: 'a', replacementId: 'z' }).activeId).toBe('b');
     const onLast = { ...two, activeId: 'b' };

@@ -141,27 +141,42 @@ describe('App', () => {
     expect(savedSongs().songs[0]!.title).toBe('Night Drive');
   });
 
-  it('asks before closing a tab that has lyrics', () => {
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+  it('closes a tab with lyrics straight away, with Undo to bring it back', () => {
+    const confirm = vi.spyOn(window, 'confirm');
     render(<App />);
     fireEvent.change(screen.getByLabelText('Lyrics'), { target: { value: 'keep me' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Close keep me' }));
-    expect(confirm).toHaveBeenCalledOnce();
-    expect(screen.getByRole('tab', { name: 'keep me' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'New song' }));
+    fireEvent.change(screen.getByLabelText('Lyrics'), { target: { value: 'second' } });
 
-    confirm.mockReturnValue(true);
     fireEvent.click(screen.getByRole('button', { name: 'Close keep me' }));
-    expect(screen.getByRole('tab', { name: 'Untitled' })).toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: 'keep me' })).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Closed “keep me”.');
+    // No browser dialog: people can block those, which would make tabs unclosable.
+    expect(confirm).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['keep me', 'second']);
+    expect(screen.getByRole('tab', { name: 'keep me' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByLabelText('Lyrics')).toHaveValue('keep me');
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
-  it('closes an empty tab without asking', () => {
-    const confirm = vi.spyOn(window, 'confirm');
+  it('brings back the last tab in place of the empty one closing it left', () => {
+    render(<App />);
+    fireEvent.change(screen.getByLabelText('Lyrics'), { target: { value: 'only song' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Close only song' }));
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Untitled']);
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['only song']);
+  });
+
+  it('closes an empty tab quietly, with nothing to undo', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'New song' }));
     expect(screen.getAllByRole('tab')).toHaveLength(2);
     fireEvent.click(screen.getAllByRole('button', { name: 'Close Untitled' }).at(-1)!);
     expect(screen.getAllByRole('tab')).toHaveLength(1);
-    expect(confirm).not.toHaveBeenCalled();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
   it('shows section headings as headings, without colours', async () => {

@@ -25,6 +25,11 @@ export interface SongsState {
 export type SongsAction =
   | { type: 'add'; id: string; language: string }
   | { type: 'close'; id: string; replacementId: string }
+  /**
+   * Undoes a close: puts the song back where it was and selects it. Drops the
+   * empty tab that closing the last one left behind, if it's still untouched.
+   */
+  | { type: 'reopen'; song: Song; index: number; replacementId: string }
   | { type: 'select'; id: string }
   | { type: 'rename'; id: string; title: string }
   | { type: 'edit'; id: string; lyrics: string }
@@ -85,6 +90,15 @@ export function songsReducer(state: SongsState, action: SongsAction): SongsState
           ? songs[Math.min(index, songs.length - 1)]!.id
           : state.activeId;
       return { songs, activeId };
+    }
+
+    case 'reopen': {
+      if (state.songs.some((s) => s.id === action.song.id)) return state;
+      const songs = state.songs.filter(
+        (s) => !(s.id === action.replacementId && !s.lyrics && s.title === null),
+      );
+      songs.splice(Math.min(action.index, songs.length), 0, action.song);
+      return { songs, activeId: action.song.id };
     }
 
     case 'select':

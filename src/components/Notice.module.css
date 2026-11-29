@@ -28,3 +28,23 @@
   font-size: 1.1rem;
   cursor: pointer;
 }
+
+.action {
+  padding: 0.25rem 0.65rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.35rem;
+  background: none;
+  color: var(--accent);
+  font: 600 0.85rem var(--font-ui);
+  cursor: pointer;
+}
+
+.action:hover {
+  background: rgb(76 154 255 / 0.15);
+}
+
+.action:focus-visible,
+.dismiss:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

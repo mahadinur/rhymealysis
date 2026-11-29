@@ -112,16 +112,27 @@ export default function App() {
     requestAnimationFrame(() => document.getElementById('lyrics-input')?.focus());
   };
 
+  /**
+   * Closes a tab straight away, offering Undo when it had lyrics. (No "are you
+   * sure?" dialog: browsers let people block those, which would make tabs unclosable.)
+   */
   const closeSong = (id: string) => {
-    const song = songs.find((s) => s.id === id);
-    if (
-      song?.lyrics.trim() &&
-      !window.confirm(`Close "${songTitle(song)}"? Its lyrics will be deleted.`)
-    ) {
-      return;
-    }
+    const index = songs.findIndex((s) => s.id === id);
+    const song = songs[index];
+    if (!song) return;
     if (id === activeId) setHoveredId(null);
-    dispatch({ type: 'close', id, replacementId: newSongId() });
+    const replacementId = newSongId();
+    dispatch({ type: 'close', id, replacementId });
+    if (song.lyrics.trim()) {
+      setNotice({
+        kind: 'info',
+        text: `Closed “${songTitle(song)}”.`,
+        action: {
+          label: 'Undo',
+          run: () => dispatch({ type: 'reopen', song, index, replacementId }),
+        },
+      });
+    }
   };
 
   return (
