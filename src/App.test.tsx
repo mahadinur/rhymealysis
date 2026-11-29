@@ -250,6 +250,20 @@ describe('App', () => {
     });
   });
 
+  it('writes Arabic right to left', async () => {
+    render(<App />);
+    chooseLanguage('Arabic');
+    fireEvent.change(screen.getByLabelText('Lyrics'), { target: { value: 'قلبي' } });
+    expect(screen.getByLabelText('Lyrics')).toHaveAttribute('dir', 'rtl');
+    const syllable = await screen.findByText(
+      'بي',
+      { selector: '[data-vowel]' },
+      { timeout: 15_000 },
+    );
+    expect(syllable).toHaveAttribute('data-vowel', 'iː');
+    expect(syllable.closest('[dir]')).toHaveAttribute('dir', 'rtl');
+  });
+
   describe('reordering tabs', () => {
     const tabNames = () => screen.getAllByRole('tab').map((t) => t.textContent);
 

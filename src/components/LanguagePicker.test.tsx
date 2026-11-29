@@ -46,7 +46,7 @@ describe('LanguagePicker', () => {
     fireEvent.keyDown(button, { key: 'ArrowDown' });
     expect(activeOption(button)).toHaveTextContent('German');
     fireEvent.keyDown(button, { key: 'End' });
-    expect(activeOption(button)).toHaveTextContent('Polish');
+    expect(activeOption(button)).toHaveTextContent('Arabic');
     fireEvent.keyDown(button, { key: 'Home' });
     fireEvent.keyDown(button, { key: 'ArrowUp' });
     expect(activeOption(button)).toHaveTextContent('English (US)');

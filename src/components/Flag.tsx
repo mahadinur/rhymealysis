@@ -89,6 +89,23 @@ const FLAGS: Record<string, ReactNode> = {
   es_MX: MEXICO,
   ru: bands(['#fff', '#0039a6', '#d52b1e']),
   pl: bands(['#fff', '#dc143c']),
+  // Arabic is many countries' language, so no one flag: the letter ع (ʿayn) in pan-Arab green.
+  ar: (
+    <>
+      <rect width={30} height={20} fill="#007a3d" />
+      <text
+        x={15}
+        y={15.5}
+        textAnchor="middle"
+        fontSize={15}
+        fontWeight={700}
+        fill="#fff"
+        fontFamily="'Segoe UI', 'Noto Sans Arabic', 'Geeza Pro', sans-serif"
+      >
+        ع
+      </text>
+    </>
+  ),
 };
 
 /** The flag that stands for a language, as a small decorative image. */

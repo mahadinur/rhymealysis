@@ -713,5 +713,50 @@
       "trainedOn": "120120",
       "rules": "4370"
     }
+  },
+  "ar": {
+    "code": "ar",
+    "words": 82132,
+    "vowels": [
+      {
+        "key": "a",
+        "example": "قلب",
+        "share": 0.5471
+      },
+      {
+        "key": "i",
+        "example": "بنت",
+        "share": 0.1622
+      },
+      {
+        "key": "aː",
+        "example": "نار",
+        "share": 0.1199
+      },
+      {
+        "key": "u",
+        "example": "حب",
+        "share": 0.0803
+      },
+      {
+        "key": "iː",
+        "example": "عيد",
+        "share": 0.0596
+      },
+      {
+        "key": "uː",
+        "example": "نور",
+        "share": 0.0308
+      }
+    ],
+    "accuracy": {
+      "heldOutWords": "1663",
+      "syllableCount": "58.2%",
+      "lastVowel": "78.4%",
+      "allVowels": "43.8%",
+      "phonemeErrorRate": "16.9%",
+      "trainedOn": "80469",
+      "rules": "103906"
+    }
   }
 }

@@ -138,6 +138,11 @@ describe('findRhymes in other languages', () => {
     expect(rhymingWords('Я иду домой\nпо дороге с тобой', 'ru')).toEqual(['домой', 'тобой']);
   });
 
+  it('Arabic: rhymes on the last syllable', () => {
+    expect(rhymingWords('أنت نور عيني\nوأنت كل حنيني', 'ar')).toEqual(['عيني:.x', 'حنيني:..x']);
+    expect(rhymingWords('في قلبي نار\nيا ليل يا دار', 'ar')).toEqual(['نار', 'دار']);
+  });
+
   it('Polish: rhymes from the next-to-last syllable', () => {
     expect(rhymingWords('Kocham cię nad życie\nmówię to skrycie', 'pl')).toEqual([
       'życie',

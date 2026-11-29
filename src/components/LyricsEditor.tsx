@@ -42,6 +42,7 @@ export function LyricsEditor({
         onChange={(event) => onChange(event.target.value)}
         placeholder="Paste or write some lyrics…"
         lang={languageConfig(language).locale}
+        dir={languageConfig(language).direction ?? 'ltr'}
         spellCheck={false}
         autoComplete="off"
       />

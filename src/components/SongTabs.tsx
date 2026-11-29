@@ -302,6 +302,7 @@ export function SongTabs({
                   aria-selected={active}
                   tabIndex={active ? 0 : -1}
                   className={styles.label}
+                  dir="auto"
                   title={`${title} (double-click to rename, drag to move)`}
                   onClick={() => onSelect(song.id)}
                   onDoubleClick={() => setRenamingId(song.id)}

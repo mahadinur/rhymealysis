@@ -102,6 +102,28 @@ describe('Polish', () => {
   });
 });
 
+describe('Arabic', () => {
+  const arabic = testLexicon('ar');
+  const ipa = (word: string) => arabic.lookup(word)?.ipa;
+
+  it('reads everyday words, with or without vowel marks', () => {
+    expect(ipa('قلب')).toBe('qalb'); // the noun "heart", not the verb qalaba
+    expect(ipa('قَلْبِي')).toBe('qalbiː');
+    expect(ipa('الشمس')).toBe('aʃʃams');
+    expect(ipa('والشمس')).toBe('waʃʃams');
+    expect(ipa('عيونك')).toBe('ʕujuːnak');
+    expect(ipa('حبيبتي')).toBe('ħabiːbatiː');
+    expect(ipa('مدرسه')).toBe('madrasa');
+  });
+
+  it('splits words into syllables that keep their letters joined, and their marks', () => {
+    const split = (word: string) => arabic.splitSpelling(word, arabic.lookup(word)!);
+    expect(split('قلبي')).toEqual(['قل', 'بي']);
+    expect(split('قَلْبِي')).toEqual(['قَلْ', 'بِي']);
+    expect(split('حبيبي')).toEqual(['ح', 'بي', 'بي']);
+  });
+});
+
 describe('splitting spelling', () => {
   it('uses the hand-tuned rules for English, and the general splitter when they give up', () => {
     expect(split('en_US', 'accommodated')).toEqual(['ac', 'com', 'mo', 'da', 'ted']);
@@ -127,6 +149,7 @@ describe('bundled language data', () => {
       'es_MX',
       'ru',
       'pl',
+      'ar',
     ]);
     for (const { code } of AVAILABLE_LANGUAGES) {
       expect(testLanguage(code).words.size, code).toBeGreaterThan(50_000);

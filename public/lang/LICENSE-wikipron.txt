@@ -1,6 +1,8 @@
-The Russian and Polish pronunciation data in ru.dict.txt.gz and pl.dict.txt.gz
-(and the models in ru.g2p.txt.gz and pl.g2p.txt.gz trained from them) is derived
-from WikiPron's rus_cyrl_narrow.tsv and pol_latn_broad.tsv:
+The Russian and Polish pronunciation data in ru.dict.txt.gz and pl.dict.txt.gz,
+part of the Arabic data in ar.dict.txt.gz (combined with ipa-dict's ar.txt), and
+the models in ru.g2p.txt.gz, pl.g2p.txt.gz and ar.g2p.txt.gz trained from them,
+are derived from WikiPron's rus_cyrl_narrow.tsv, pol_latn_broad.tsv and
+ara_arab_broad.tsv:
 
   https://github.com/CUNY-CL/wikipron
 
@@ -14,4 +16,5 @@ WikiPron's code is Apache 2.0 licensed. Its data is scraped from Wiktionary
 Attribution-ShareAlike License (https://creativecommons.org/licenses/by-sa/4.0/).
 Changes made: for Russian, stress marks were added (inferred from vowel
 reduction); for Polish, rare symbols were replaced by their usual equivalents;
-for both, one transcription was chosen per word, and the lists were reformatted.
+for Arabic, the WikiPron readings were used to check and supplement ipa-dict's;
+for all, one transcription was chosen per word, and the lists were reformatted.

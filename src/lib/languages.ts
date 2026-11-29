@@ -38,13 +38,27 @@ export interface LanguageConfig {
   /** Uses the hand-tuned English spelling rules and contraction handling. */
   english?: boolean;
   /**
+   * Hand-picked example words for the vowel legend, by vowel key. Otherwise the
+   * build script picks them, by spelling alone, which can't tell a pleasant
+   * word from an unfortunate one.
+   */
+  vowelExamples?: Readonly<Record<string, string>>;
+  /** Written right to left. */
+  direction?: 'rtl';
+  /** Arabic script: looked up without vowel marks, with prefixes like و and ال handled (src/lib/arabic.ts). */
+  script?: 'arabic';
+  /**
    * Where the build script gets the word list. Default: ipa-dict's `<code>.txt`.
    * WikiPron lists (https://github.com/CUNY-CL/wikipron) have spaces between
    * sounds and no stress marks.
    */
   source?: {
     file: string;
-    format: 'ipa-dict' | 'wikipron';
+    /**
+     * 'arabic': ipa-dict's ar.txt, cleaned up and merged with WikiPron's
+     * ara_arab_broad.tsv from the same folder (see scripts/arabic-data.ts).
+     */
+    format: 'ipa-dict' | 'wikipron' | 'arabic';
     /**
      * For WikiPron lists without stress: the vowels that only appear stressed,
      * because unstressed ones are reduced (Russian о → ɐ/ə). See `markStress`
@@ -198,6 +212,25 @@ export const LANGUAGES: readonly LanguageConfig[] = [
     },
     functionWords:
       'i w we z ze na nie się to że do o a ale jak co od po za u tak już mi mnie ja ty on ona ono my wy oni one ich jest był być ten ta te tym tej mój moja twój twoja jej go mu',
+  },
+  {
+    code: 'ar',
+    name: 'Arabic',
+    nativeName: 'العربية',
+    locale: 'ar',
+    direction: 'rtl',
+    script: 'arabic',
+    phonology: {},
+    // Arabic rhyme rests on the last syllable (its vowel and final consonant).
+    marksStress: false,
+    unmarkedStress: 'final',
+    // Short vowels aren't written, so one letter can spell a consonant, its doubling and a vowel (ش → ʃʃa).
+    maxSoundsPerLetter: 3,
+    source: { file: 'ar.txt', format: 'arabic' },
+    // heart, fire, girl, holiday, love, light
+    vowelExamples: { a: 'قلب', aː: 'نار', i: 'بنت', iː: 'عيد', u: 'حب', uː: 'نور' },
+    functionWords:
+      'في من على الى إلى عن مع هو هي انا أنا انت أنت نحن هم ما لا لم لن ان أن إن قد يا كل هذا هذه ذلك التي الذي',
   },
 ];
 

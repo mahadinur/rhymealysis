@@ -210,7 +210,11 @@ export default function App() {
         <section className={styles.analysis} aria-label="Rhyme analysis">
           <VowelLegend vowels={vowels} focusedVowel={focusedVowel} onFocusVowel={setFocusedVowel} />
           <WordInspector word={hoveredWord} rhymesWith={rhymesWith} palette={palette} />
-          <div className={styles.scroll} lang={languageConfig(language).locale}>
+          <div
+            className={styles.scroll}
+            lang={languageConfig(language).locale}
+            dir={languageConfig(language).direction ?? 'ltr'}
+          >
             {languageState.status === 'loading' && (
               <p className={styles.status}>Loading {languageConfig(language).name}…</p>
             )}
@@ -242,7 +246,10 @@ export default function App() {
           onExit={() => setFullscreen(false)}
           controls={<HighlightModeToggle mode={mode} onChange={setMode} />}
         >
-          <div lang={languageConfig(language).locale}>
+          <div
+            lang={languageConfig(language).locale}
+            dir={languageConfig(language).direction ?? 'ltr'}
+          >
             {lexicon ? (
               <RhymeView
                 lines={lines}
