@@ -1,4 +1,6 @@
 import type { WordToken } from '../lib/analyze';
+import type { LanguageConfig } from '../lib/languages';
+import { respell } from '../lib/respell';
 import type { Stress } from '../lib/phonology';
 import { OVERFLOW_STYLE, type VowelStyle } from '../lib/vowels';
 import styles from './WordInspector.module.css';
@@ -14,9 +16,10 @@ interface WordInspectorProps {
   /** The words this one rhymes with, if any. */
   rhymesWith: readonly string[];
   palette: ReadonlyMap<string, VowelStyle>;
+  language: LanguageConfig;
 }
 
-export function WordInspector({ word, rhymesWith, palette }: WordInspectorProps) {
+export function WordInspector({ word, rhymesWith, palette, language }: WordInspectorProps) {
   if (!word) {
     return (
       <div className={styles.inspector} aria-live="polite">
@@ -26,12 +29,22 @@ export function WordInspector({ word, rhymesWith, palette }: WordInspectorProps)
   }
 
   const { pronunciation } = word;
+  const respelling = pronunciation ? respell(pronunciation.ipa, language) : '';
   return (
     <div className={styles.inspector} aria-live="polite">
       <span className={styles.word}>{word.text}</span>
       {pronunciation ? (
         <>
           <span className={styles.ipa}>/{pronunciation.ipa}/</span>
+          {respelling && (
+            <span
+              className={styles.respelling}
+              title="Roughly how it sounds, spelled the English way. The loudest syllable is in capitals."
+            >
+              <span className={styles.respellingLabel}>sounds like</span>
+              <span className={styles.respellingText}>{respelling}</span>
+            </span>
+          )}
           {pronunciation.estimated && (
             <span
               className={styles.badge}

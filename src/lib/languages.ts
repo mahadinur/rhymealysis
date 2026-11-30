@@ -25,6 +25,13 @@ export interface LanguageConfig {
    * ("final", French) or the one before ("penultimate", Spanish).
    */
   unmarkedStress: 'final' | 'penultimate';
+  /**
+   * Which syllable is actually said loudest, for the English-style respelling,
+   * when the word list doesn't mark it. Default: `unmarkedStress`. "spanish":
+   * the last syllable but one after a final vowel, n or s, else the last. "none"
+   * for languages without a clear stressed syllable (Hindi).
+   */
+  spokenStress?: 'initial' | 'final' | 'penultimate' | 'spanish' | 'none';
   /** The most sounds one written character can stand for, for spelling alignment. */
   maxSoundsPerLetter?: number;
   /** Short grammatical words that only count as rhymes at the end of a line. */
@@ -141,6 +148,7 @@ export const LANGUAGES: readonly LanguageConfig[] = [
     letterGroups: 'ch ll rr qu gu',
     marksStress: true,
     unmarkedStress: 'penultimate',
+    spokenStress: 'spanish',
     functionWords:
       'el la los las lo un una y o a de del al en que se no me te le les mi tu su yo tú él es por con',
   },
@@ -153,6 +161,7 @@ export const LANGUAGES: readonly LanguageConfig[] = [
     letterGroups: 'ch ll rr qu gu',
     marksStress: true,
     unmarkedStress: 'penultimate',
+    spokenStress: 'spanish',
     functionWords:
       'el la los las lo un una y o a de del al en que se no me te le les mi tu su yo tú él es por con',
   },
@@ -214,6 +223,7 @@ export const LANGUAGES: readonly LanguageConfig[] = [
     // Hindi stress is weak; rhymes rest on the last syllable (often followed by a repeated refrain word).
     marksStress: false,
     unmarkedStress: 'final',
+    spokenStress: 'none',
     // A consonant letter can carry its vowel and the next syllable's doubled consonant (ह in मोहब्बत: ɦəb).
     maxSoundsPerLetter: 3,
     source: { file: 'hin_deva_broad.tsv', format: 'wikipron' },
@@ -246,6 +256,7 @@ export const LANGUAGES: readonly LanguageConfig[] = [
     // Bengali stresses a word's first syllable lightly; rhymes rest on the last one.
     marksStress: false,
     unmarkedStress: 'final',
+    spokenStress: 'initial',
     // The Dhaka pronunciation, as spoken in Bangladesh.
     source: {
       file: 'ben_beng_dhaka_broad.tsv',
@@ -292,6 +303,7 @@ export const LANGUAGES: readonly LanguageConfig[] = [
     // Tamil stresses a word's first syllable lightly; song rhymes rest on the last one.
     marksStress: false,
     unmarkedStress: 'final',
+    spokenStress: 'initial',
     source: {
       file: 'tam_taml_broad.tsv',
       format: 'wikipron',

@@ -23,6 +23,7 @@
 
 .word,
 .ipa,
+.respelling,
 .badge,
 .nuclei {
   flex-shrink: 0;
@@ -38,6 +39,24 @@
   font-family: var(--font-ipa);
   font-size: 1.05rem;
   color: var(--text-muted);
+}
+
+.respelling {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+
+.respellingLabel {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.respellingText {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text);
 }
 
 .nuclei {
