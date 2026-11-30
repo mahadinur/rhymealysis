@@ -6,14 +6,14 @@
 Paste in a verse and every syllable is coloured by its vowel sound, so internal rhymes, multisyllabic
 rhymes and assonance chains jump out at a glance — even when the spelling hides them
 (_night_ / _light_ / _bite_ / _sky_ / _I_ all share one colour). Works in **English, Spanish, French,
-German, Russian, Polish and Arabic**.
+German, Russian, Polish, Hindi and Bengali**.
 
 ## Features
 
 - **Rhymes only mode**: colour just the syllables that rhyme with something nearby (end rhymes,
   internal rhymes, multisyllabic and multi-word rhymes), instead of every vowel.
 - **Several languages**: English (US), Spanish (Spain, Mexico), French (France, Québec), German,
-  Russian, Polish and Arabic (written right to left), chosen per song from the menu above the lyrics. Each has its own vowel colours and
+  Russian, Polish, Hindi and Bengali (Bangladesh), chosen per song from the menu above the lyrics. Each has its own vowel colours and
   legend.
 - **Syllable-level colouring** for every vowel sound: for English, the 15 vowels of General American
   plus `-ing` endings as their own rhyme family; nasal vowels in French, long vowels and diphthongs
@@ -126,9 +126,10 @@ lyrics ─▶ tokenise ─▶ look up pronunciation ─▶ extract vowel nuclei 
 
 ### Languages and their data
 
-The word lists come from [ipa-dict](https://github.com/open-dict-data/ipa-dict), and Russian's and
-Polish's from [WikiPron](https://github.com/CUNY-CL/wikipron) (`rus_cyrl_narrow.tsv`,
-`pol_latn_broad.tsv`). The build script
+The word lists come from [ipa-dict](https://github.com/open-dict-data/ipa-dict), and Russian's,
+Polish's, Hindi's and Bengali's from [WikiPron](https://github.com/CUNY-CL/wikipron)
+(`rus_cyrl_narrow.tsv`, `pol_latn_broad.tsv`, `hin_deva_broad.tsv`, and the Dhaka pronunciation
+`ben_beng_dhaka_broad.tsv`). The build script
 turns them into compressed files in `public/lang` (loaded only when a song uses that language), trains
 a letter-to-sound model for each one, and records each language's vowel sounds and example words in
 `src/data/languages.json`:
@@ -148,22 +149,11 @@ syllable; its list is tidied instead: rare or old-fashioned symbols become the u
 _y_, ɫ → w for _ł_), and of several transcriptions the standard one is kept (final _ę_ said "e";
 _ą_/_ę_ before _s_, _z_ said with a nasal glide, _cząstek_ t͡ʂɔw̃stɛk).
 
-**Arabic** is written without its short vowels, so it gets more help (`src/lib/arabic.ts`,
-`scripts/arabic-data.ts`):
-
-- The word list combines ipa-dict's `ar.txt` (about 860,000 unvowelled spellings, machine-made) with
-  WikiPron's hand-checked `ara_arab_broad.tsv`, which also supplies most words ending in _ة_. The
-  build fixes ipa-dict's systematic slips (the article never assimilating: الشمس is _aʃʃams_, not
-  _aːlʃams_; English-style diphthongs) and, of a word's several readings, keeps a plausible one
-  that both lists agree on, preferring nouns' pausal forms (قلب _qalb_, not the verb _qalaba_).
-- Lyrics join little words to the next one: prefixes (و ف ب ل ك س), the article ال and pronoun
-  endings (ـي ـك ـه ـها ـنا ـهم ـكم ـني). The app takes words apart into these (والشمس = و +
-  الشمس, حبيبتي = حبيبة + ي), so the build drops every form it can rebuild exactly: 82,000 words
-  stay out of 860,000, about 560 KB.
-- Vowel marks (harakat), if written, are ignored for lookups but kept on screen, and common typing
-  variants are accepted (ا for أ/إ/آ, ه for a final ة).
-- Words that still aren't found are guessed from their letters. Without written vowels that's hard:
-  the last vowel, which is what rhymes, is right about four times in five.
+Hindi and Bengali rhyme on a word's last syllable. Their scripts write vowels as signs on consonants
+and join consonants into clusters with a virama (्, ্), so syllables are never split before a vowel
+sign or after a virama (_ज़िं·द·गी_, _तु·म्हा·रा_). Bengali's list marks glides as non-syllabic vowels
+(_ভাই_ bʱai̯); they're read as the consonants y and w, and its vowels' length marks are dropped.
+Bengali's list is small (6,500 words), so its words are estimated from their spelling more often.
 
 ipa-dict covers about 30 languages. Adding another is mostly a matter of adding its entry to
 `src/lib/languages.ts` and rebuilding; languages written without spaces (Chinese, Japanese) or
@@ -194,7 +184,8 @@ Measured on about 2,500 words per language held out of training:
 | Spanish (Mexico) | 595,885 |               100.0% |           100.0% |            100.0% |
 | Russian          | 417,490 |                99.9% |            92.3% |             70.6% |
 | Polish           | 146,081 |                99.6% |            99.6% |             98.9% |
-| Arabic           |  82,132 |                58.2% |            78.4% |             43.8% |
+| Hindi            |  30,379 |                91.4% |            99.2% |             90.6% |
+| Bengali          |   6,513 |                81.7% |            89.7% |             72.2% |
 
 English is by far the hardest: its spelling is irregular and its word list is full of names.
 
@@ -245,9 +236,6 @@ scripts/
   accents rhyme differently.
 - Russian stress is inferred from the transcriptions, so a few words (mostly compounds) may have it
   on the wrong syllable.
-- Arabic uses Modern Standard pronunciations, so dialect lyrics (Egyptian, Levantine, Gulf…) differ
-  in places. Unvowelled spellings are ambiguous (كتب: _kataba_, _kutub_…), and the reading chosen
-  isn't always the one meant; ـك is read as "-ak", not the "-ik" used when addressing a woman.
 - Words not in the dictionary get an estimated pronunciation, which is right more often than not but
   not always (hover a word to check).
 - Words with several pronunciations (_read_, _live_) always use the most common one.
@@ -257,7 +245,7 @@ scripts/
 ## Credits
 
 Pronunciation data from [ipa-dict](https://github.com/open-dict-data/ipa-dict) by dohliam and
-contributors, MIT licensed (see `public/lang/LICENSE-ipa-dict.txt`). Russian, Polish and some Arabic pronunciations from
+contributors, MIT licensed (see `public/lang/LICENSE-ipa-dict.txt`). Russian, Polish, Hindi and Bengali pronunciations from
 [WikiPron](https://github.com/CUNY-CL/wikipron) (Lee et al., 2020), drawn from
 [Wiktionary](https://en.wiktionary.org/) and licensed
 [CC BY-SA](https://creativecommons.org/licenses/by-sa/4.0/) (see `public/lang/LICENSE-wikipron.txt`). The US English list is an IPA

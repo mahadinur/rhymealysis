@@ -5,8 +5,10 @@ describe('searchWords', () => {
   it('lowercases, drops accents and vowel marks, and splits into words', () => {
     expect(searchWords('Night Train')).toEqual(['night', 'train']);
     expect(searchWords('Café — Déjà vu!')).toEqual(['cafe', 'deja', 'vu']);
-    expect(searchWords('قَلْبِي يا قلبي')).toEqual(['قلبي', 'يا']);
-    expect(searchWords('أنا')).toEqual(['انا']); // أ is ا plus a hamza mark
+    expect(searchWords('Ёлка')).toEqual(['елка']);
+    // In Hindi and Bengali the marks are vowels: they stay.
+    expect(searchWords('दिल से')).toEqual(['दिल', 'से']);
+    expect(searchWords('আমার সোনার বাংলা')).toEqual(['আমার', 'সোনার', 'বাংলা']);
     expect(searchWords('  ...  ')).toEqual([]);
   });
 });

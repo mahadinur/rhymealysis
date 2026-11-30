@@ -1,5 +1,6 @@
 /** Talking to the share API (server/shareHandler.ts) from the app. */
 import type { SearchResult } from './search';
+import { DEFAULT_LANGUAGE, LANGUAGE_BY_CODE } from './languages';
 import { validateSharedSong, type SharedSong } from './shares';
 
 async function errorFrom(response: Response): Promise<Error> {
@@ -28,7 +29,12 @@ export async function createShare(song: SharedSong): Promise<string> {
 export async function fetchShare(id: string): Promise<SharedSong> {
   const response = await fetch(`/api/share?id=${encodeURIComponent(id)}`);
   if (!response.ok) throw await errorFrom(response);
-  const song = validateSharedSong(await response.json());
+  const data = (await response.json()) as Record<string, unknown>;
+  // A song shared in a language the app no longer has opens in the default one.
+  if (typeof data.language === 'string' && !LANGUAGE_BY_CODE.has(data.language)) {
+    data.language = DEFAULT_LANGUAGE;
+  }
+  const song = validateSharedSong(data);
   if (typeof song === 'string') throw new Error('This shared song couldn’t be read.');
   return song;
 }

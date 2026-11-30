@@ -47,12 +47,10 @@ describe('search API', () => {
     expect(titles((await search(store, 'rain')).body)).toEqual([]);
   });
 
-  it('ignores accents and Arabic vowel marks', async () => {
+  it('ignores accents', async () => {
     const store = memoryStore();
     await share(store, 'Café de Flore', 'Je pense à toi', 'fr_FR');
-    await share(store, 'قلبي', 'يا قلبي', 'ar');
     expect(titles((await search(store, 'cafe')).body)).toEqual(['Café de Flore']);
-    expect(titles((await search(store, 'قَلْب')).body)).toEqual(['قلبي']);
   });
 
   it('answers an empty query with nothing, and other methods with 405', async () => {

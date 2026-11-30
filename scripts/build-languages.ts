@@ -5,11 +5,10 @@
  *   npm run build:languages -- <source folder…> [language codes…] [--vowels-only]
  *
  * Each language's word list is looked for in the source folders: ipa-dict's
- * data folder has `<code>.txt` for most languages; Russian and Polish come from WikiPron
- * (`rus_cyrl_narrow.tsv`, `pol_latn_broad.tsv`, from
- * https://github.com/CUNY-CL/wikipron/tree/master/data/scrape/tsv), and Arabic
- * combines ipa-dict's `ar.txt` with WikiPron's `ara_arab_broad.tsv` placed beside
- * it (see scripts/arabic-data.ts).
+ * data folder has `<code>.txt` for most languages; Russian, Polish, Hindi and
+ * Bengali come from WikiPron (`rus_cyrl_narrow.tsv`, `pol_latn_broad.tsv`,
+ * `hin_deva_broad.tsv`, `ben_beng_dhaka_broad.tsv`, from
+ * https://github.com/CUNY-CL/wikipron/tree/master/data/scrape/tsv).
  *
  * For each language it writes, into public/lang:
  *   <code>.dict.txt.gz  the word list (word<TAB>IPA, first pronunciation only)
@@ -41,7 +40,6 @@ import {
   type G2PModel,
 } from '../src/lib/g2p.ts';
 import { LANGUAGES, type LanguageConfig } from '../src/lib/languages.ts';
-import { readArabicWordLists } from './arabic-data.ts';
 import { isVowelChar, parseIpa } from '../src/lib/phonology.ts';
 
 const ROOT = new URL('..', import.meta.url).pathname;
@@ -512,17 +510,7 @@ for (const language of LANGUAGES.filter((l) => codes.length === 0 || codes.inclu
     );
     continue;
   }
-  let entries: Entry[];
-  if (language.source?.format === 'arabic') {
-    const arabic = readArabicWordLists(path);
-    entries = arabic.entries;
-    console.log(
-      `${language.code.padEnd(8)} ${arabic.total} words (${arabic.fromWikiPron} from WikiPron), ` +
-        `${entries.length} kept after dropping prefixed forms the app rebuilds`,
-    );
-  } else {
-    entries = readWordList(path, language);
-  }
+  const entries = readWordList(path, language);
 
   writeFileSync(
     join(OUTPUT_DIR, `${language.code}.dict.txt.gz`),

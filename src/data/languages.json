@@ -714,49 +714,164 @@
       "rules": "4370"
     }
   },
-  "ar": {
-    "code": "ar",
-    "words": 82132,
+  "hi": {
+    "code": "hi",
+    "words": 30379,
     "vowels": [
       {
-        "key": "a",
-        "example": "قلب",
-        "share": 0.5471
+        "key": "ɑː",
+        "example": "आज",
+        "share": 0.26
       },
       {
-        "key": "i",
-        "example": "بنت",
-        "share": 0.1622
+        "key": "ə",
+        "example": "कल",
+        "share": 0.2447
       },
       {
-        "key": "aː",
-        "example": "نار",
-        "share": 0.1199
+        "key": "ɪ",
+        "example": "दिल",
+        "share": 0.1054
       },
       {
-        "key": "u",
-        "example": "حب",
-        "share": 0.0803
+        "key": "eː",
+        "example": "खेल",
+        "share": 0.0878
       },
       {
         "key": "iː",
-        "example": "عيد",
-        "share": 0.0596
+        "example": "गीत",
+        "share": 0.086
+      },
+      {
+        "key": "ʊ",
+        "example": "सुख",
+        "share": 0.0585
+      },
+      {
+        "key": "oː",
+        "example": "मोर",
+        "share": 0.0567
       },
       {
         "key": "uː",
-        "example": "نور",
-        "share": 0.0308
+        "example": "दूर",
+        "share": 0.0296
+      },
+      {
+        "key": "õː",
+        "example": "क्यों",
+        "share": 0.0186
+      },
+      {
+        "key": "ĩː",
+        "example": "खींच",
+        "share": 0.0135
+      },
+      {
+        "key": "ẽː",
+        "example": "में",
+        "share": 0.0082
+      },
+      {
+        "key": "ɑ̃ː",
+        "example": "माँ",
+        "share": 0.0074
+      },
+      {
+        "key": "ɛː",
+        "example": "है",
+        "share": 0.0072
+      },
+      {
+        "key": "ɔː",
+        "example": "और",
+        "share": 0.0071
+      },
+      {
+        "key": "ũː",
+        "example": "हूँ",
+        "share": 0.0045
+      },
+      {
+        "key": "ɔ",
+        "example": "रॉक",
+        "share": 0.0011
+      },
+      {
+        "key": "ʊ̃",
+        "example": "पहुँच",
+        "share": 0.0011
+      },
+      {
+        "key": "ə̃",
+        "example": "हँस",
+        "share": 0.0009
       }
     ],
     "accuracy": {
-      "heldOutWords": "1663",
-      "syllableCount": "58.2%",
-      "lastVowel": "78.4%",
-      "allVowels": "43.8%",
-      "phonemeErrorRate": "16.9%",
-      "trainedOn": "80469",
-      "rules": "103906"
+      "heldOutWords": "607",
+      "syllableCount": "91.4%",
+      "lastVowel": "99.2%",
+      "allVowels": "90.6%",
+      "phonemeErrorRate": "2.3%",
+      "trainedOn": "29772",
+      "rules": "6625"
+    }
+  },
+  "bn": {
+    "code": "bn",
+    "words": 6513,
+    "vowels": [
+      {
+        "key": "a",
+        "example": "আজ",
+        "share": 0.3003
+      },
+      {
+        "key": "ɔ",
+        "example": "ঘর",
+        "share": 0.1983
+      },
+      {
+        "key": "o",
+        "example": "চোখ",
+        "share": 0.1839
+      },
+      {
+        "key": "i",
+        "example": "দিন",
+        "share": 0.1679
+      },
+      {
+        "key": "u",
+        "example": "ফুল",
+        "share": 0.0791
+      },
+      {
+        "key": "e",
+        "example": "দেশ",
+        "share": 0.057
+      },
+      {
+        "key": "æ",
+        "example": "এক",
+        "share": 0.0113
+      },
+      {
+        "key": "ã",
+        "example": "আঁড়",
+        "share": 0.0008
+      }
+    ],
+    "accuracy": {
+      "heldOutWords": "126",
+      "syllableCount": "81.7%",
+      "lastVowel": "89.7%",
+      "allVowels": "72.2%",
+      "phonemeErrorRate": "13.6%",
+      "trainedOn": "6387",
+      "rules": "5231"
     }
   }
 }

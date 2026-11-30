@@ -11,7 +11,6 @@ import {
   type Pronunciation,
   type WordList,
 } from './dictionary';
-import { lookupArabic, restoreArabicMarks, stripArabicMarks } from './arabic';
 import { estimateIpa, type G2PModel } from './g2p';
 import type { LanguageConfig } from './languages';
 import { splitSpelling as splitEnglishSpelling } from './spelling';
@@ -37,17 +36,12 @@ export function createLexicon(data: LanguageData): Lexicon {
   const { config, words, g2p } = data;
   const cache = new Map<string, Pronunciation | null>();
 
-  const arabic = config.script === 'arabic';
-  /** The spelling the word list and model use: Arabic without its vowel marks. */
-  const bare = (word: string) => (arabic ? stripArabicMarks(word) : word);
-
   const lookup = (word: string) => {
-    const key = wordKey(bare(word), config.locale);
+    const key = wordKey(word, config.locale);
     if (cache.has(key)) return cache.get(key) ?? undefined;
 
     let ipa: string | undefined;
     if (config.english) ipa = lookupEnglish(words, key);
-    else if (arabic) ipa = lookupArabic(words, key);
     else
       ipa = keyCandidates(key)
         .map((k) => words.get(k))
@@ -59,7 +53,7 @@ export function createLexicon(data: LanguageData): Lexicon {
   };
 
   const estimate = (word: string) => {
-    const ipa = estimateIpa(g2p, bare(word), {
+    const ipa = estimateIpa(g2p, word, {
       locale: config.locale,
       marksStress: config.marksStress,
     });
@@ -75,11 +69,6 @@ export function createLexicon(data: LanguageData): Lexicon {
       if (config.english) {
         const pieces = splitEnglishSpelling(word, pronunciation.nuclei.length);
         if (pieces) return pieces;
-      }
-      if (arabic && bare(word) !== word) {
-        // Split the bare letters, then give each piece back its vowel marks.
-        const pieces = splitBySyllables(bare(word), pronunciation, data);
-        return pieces && restoreArabicMarks(word, pieces);
       }
       return splitBySyllables(word, pronunciation, data);
     },

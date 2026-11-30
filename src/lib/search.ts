@@ -15,18 +15,22 @@ export const MIN_QUERY_LETTERS = 2;
 const MAX_WORDS = 8;
 const MAX_WORD_LENGTH = 40;
 
+/** Scripts whose accents are dropped for searching (café → cafe, ё → е). */
+const ACCENTED = /(?<=[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}])\p{M}+/gu;
+
 /**
  * The words of a title or query, in the form they're indexed and searched:
- * lowercase, accents and vowel marks dropped (café → cafe, قَلْبِي → قلبي,
- * أنا → انا), split at anything that isn't a letter or digit.
+ * lowercase, accents dropped from Latin, Greek and Cyrillic letters (in Hindi
+ * or Bengali the marks are vowels, so they stay), split at anything that
+ * isn't part of a word.
  */
 export function searchWords(text: string): string[] {
   const words = text
     .normalize('NFKD')
-    .replace(/\p{M}/gu, '')
-    .replace(/ـ/gu, '') // Arabic tatweel
+    .replace(ACCENTED, '')
+    .normalize('NFC')
     .toLowerCase()
-    .split(/[^\p{L}\p{N}]+/u)
+    .split(/[^\p{L}\p{M}\p{N}]+/u)
     .filter(Boolean)
     .map((word) => word.slice(0, MAX_WORD_LENGTH));
   return [...new Set(words)].slice(0, MAX_WORDS);

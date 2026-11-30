@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
-import { languageConfig } from '../lib/languages';
+import { LANGUAGE_BY_CODE } from '../lib/languages';
 import { MAX_QUERY_LENGTH, MIN_QUERY_LETTERS, searchWords, type SearchResult } from '../lib/search';
 import { searchShares } from '../lib/shareApi';
 import { Flag } from './Flag';
@@ -157,7 +157,9 @@ export function SearchBar({ onOpen }: SearchBarProps) {
                   <span className={styles.title} dir="auto">
                     {result.title}
                   </span>
-                  <span className={styles.language}>{languageConfig(result.language).name}</span>
+                  <span className={styles.language}>
+                    {LANGUAGE_BY_CODE.get(result.language)?.name}
+                  </span>
                 </li>
               ))}
             </ul>

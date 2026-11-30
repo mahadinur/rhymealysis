@@ -102,25 +102,38 @@ describe('Polish', () => {
   });
 });
 
-describe('Arabic', () => {
-  const arabic = testLexicon('ar');
-  const ipa = (word: string) => arabic.lookup(word)?.ipa;
+describe('Hindi and Bengali', () => {
+  const hindi = testLexicon('hi');
+  const bengali = testLexicon('bn');
+  const split = (lexicon: typeof hindi, word: string) =>
+    lexicon.splitSpelling(word, lexicon.lookup(word)!);
 
-  it('reads everyday words, with or without vowel marks', () => {
-    expect(ipa('قلب')).toBe('qalb'); // the noun "heart", not the verb qalaba
-    expect(ipa('قَلْبِي')).toBe('qalbiː');
-    expect(ipa('الشمس')).toBe('aʃʃams');
-    expect(ipa('والشمس')).toBe('waʃʃams');
-    expect(ipa('عيونك')).toBe('ʕujuːnak');
-    expect(ipa('حبيبتي')).toBe('ħabiːbatiː');
-    expect(ipa('مدرسه')).toBe('madrasa');
+  it('reads words from the Wiktionary lists', () => {
+    expect(hindi.lookup('दिल')?.ipa).toBe('d̪ɪl');
+    expect(hindi.lookup('ज़िंदगी')?.ipa).toBe('d͡ʒɪnd̪əɡiː');
+    expect(bengali.lookup('ভালোবাসা')?.ipa).toBe('bʱalobaʃa');
+    expect(bengali.lookup('ভাই')?.ipa).toBe('bʱaj'); // the glide is a consonant
   });
 
-  it('splits words into syllables that keep their letters joined, and their marks', () => {
-    const split = (word: string) => arabic.splitSpelling(word, arabic.lookup(word)!);
-    expect(split('قلبي')).toEqual(['قل', 'بي']);
-    expect(split('قَلْبِي')).toEqual(['قَلْ', 'بِي']);
-    expect(split('حبيبي')).toEqual(['ح', 'بي', 'بي']);
+  it('splits syllables without breaking a vowel sign or a joined cluster', () => {
+    expect(split(hindi, 'ज़िंदगी')).toEqual(['ज़िं', 'द', 'गी']);
+    expect(split(hindi, 'तुम्हारा')).toEqual(['तु', 'म्हा', 'रा']);
+    expect(split(hindi, 'मोहब्बत')).toEqual(['मो', 'ह', 'ब्बत']);
+    expect(split(bengali, 'ভালোবাসা')).toEqual(['ভা', 'লো', 'বা', 'সা']);
+
+    const MARK = /^\p{M}/u;
+    const VIRAMA = /[\u094D\u09CD]$/u;
+    for (const [lexicon, code] of [
+      [hindi, 'hi'],
+      [bengali, 'bn'],
+    ] as const) {
+      for (const word of [...testLanguage(code).words.keys()].slice(0, 2000)) {
+        const pieces = split(lexicon, word);
+        if (!pieces) continue;
+        pieces.slice(1).forEach((piece) => expect(piece, word).not.toMatch(MARK));
+        pieces.slice(0, -1).forEach((piece) => expect(piece, word).not.toMatch(VIRAMA));
+      }
+    }
   });
 });
 
@@ -149,10 +162,12 @@ describe('bundled language data', () => {
       'es_MX',
       'ru',
       'pl',
-      'ar',
+      'hi',
+      'bn',
     ]);
     for (const { code } of AVAILABLE_LANGUAGES) {
-      expect(testLanguage(code).words.size, code).toBeGreaterThan(50_000);
+      // The Wiktionary-only lists (Bengali) are much smaller than ipa-dict's.
+      expect(testLanguage(code).words.size, code).toBeGreaterThan(5_000);
       expect(languageVowels(code).length, code).toBeGreaterThanOrEqual(5);
     }
   });

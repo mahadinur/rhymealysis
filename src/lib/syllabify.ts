@@ -119,6 +119,19 @@ function cutBonus(
   return 0;
 }
 
+/** Indic viramas (Devanagari ्, Bengali ্, …): they join a consonant to the next one. */
+const VIRAMA = /[\u094D\u09CD\u0A4D\u0ACD\u0B4D\u0BCD\u0C4D\u0CCD\u0D4D\u0DCA]/u;
+const MARK = /\p{M}/u;
+
+/**
+ * Whether a word may be cut before letter `index`: never before a vowel sign
+ * or other mark (दि is one unit: द + ि), and never after a virama, which
+ * joins its consonant to the next (क्ष).
+ */
+function canCutBefore(letters: readonly string[], index: number): boolean {
+  return !MARK.test(letters[index] ?? '') && !VIRAMA.test(letters[index - 1] ?? '');
+}
+
 export function splitBySyllables(
   word: string,
   pronunciation: Pronunciation,
@@ -166,6 +179,7 @@ export function splitBySyllables(
       for (let from = k - 1; from < i; from++) {
         const before = best[k - 1]![from]!;
         if (before === -Infinity) continue;
+        if (k > 1 && !canCutBefore(letterList, from)) continue;
         const bonus = k > 1 ? cutBonus(letterList, from, groups, startsWithVowel[k - 1]!) : 0;
         const total = before + chunkScore(from, i, k - 1) + bonus;
         if (total > best[k]![i]!) {

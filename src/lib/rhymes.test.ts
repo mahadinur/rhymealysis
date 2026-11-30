@@ -138,9 +138,10 @@ describe('findRhymes in other languages', () => {
     expect(rhymingWords('Я иду домой\nпо дороге с тобой', 'ru')).toEqual(['домой', 'тобой']);
   });
 
-  it('Arabic: rhymes on the last syllable', () => {
-    expect(rhymingWords('أنت نور عيني\nوأنت كل حنيني', 'ar')).toEqual(['عيني:.x', 'حنيني:..x']);
-    expect(rhymingWords('في قلبي نار\nيا ليل يا دار', 'ar')).toEqual(['نار', 'دار']);
+  it('Hindi and Bengali: rhyme on the last syllable', () => {
+    expect(rhymingWords('तेरा दिल\nमेरा दिल भी मिल', 'hi')).toEqual(['दिल', 'दिल', 'मिल']);
+    expect(rhymingWords('तू मेरा सपना\nतू ही है अपना', 'hi')).toEqual(['सपना:.x', 'अपना:.x']);
+    expect(rhymingWords('মনের কথা বলি\nচলো একসাথে চলি', 'bn')).toEqual(['বলি:.x', 'চলি']);
   });
 
   it('Polish: rhymes from the next-to-last syllable', () => {

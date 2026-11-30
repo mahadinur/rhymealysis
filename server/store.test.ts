@@ -99,14 +99,14 @@ describe('redisStore search', () => {
     await store.index('aaaaaaaaaa', song('Night Train'));
     await store.index('bbbbbbbbbb', song('Nightfall'));
     await store.index('cccccccccc', song('Morning Light'));
-    await store.index('dddddddddd', song('حبيبي يا نور', 'ar'));
+    await store.index('dddddddddd', song('Corazón de melón', 'es_MX'));
 
     const ids = async (...words: string[]) =>
       (await store.search(words, 20)).map((r) => r.id).sort();
     expect(await ids('night')).toEqual(['aaaaaaaaaa', 'bbbbbbbbbb']);
     expect(await ids('night', 'tr')).toEqual(['aaaaaaaaaa']);
     expect(await ids('light')).toEqual(['cccccccccc']);
-    expect(await ids('حبيب')).toEqual(['dddddddddd']);
+    expect(await ids('coraz')).toEqual(['dddddddddd']);
     expect(await ids('rain')).toEqual([]);
     const [found] = await store.search(['morning'], 20);
     expect(found).toEqual({ id: 'cccccccccc', ...song('Morning Light') });

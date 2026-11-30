@@ -75,6 +75,31 @@ const MEXICO = (
   </>
 );
 
+const INDIA = (
+  <>
+    {bands(['#ff9933', '#fff', '#138808'])}
+    {/* The Ashoka Chakra: a navy wheel with (a few of its 24) spokes. */}
+    <circle cx={15} cy={10} r={2.6} fill="none" stroke="#000080" strokeWidth={0.55} />
+    <g stroke="#000080" strokeWidth={0.3}>
+      {Array.from({ length: 6 }, (_, i) => {
+        const angle = (i * Math.PI) / 6;
+        const dx = Math.cos(angle) * 2.6;
+        const dy = Math.sin(angle) * 2.6;
+        return <line key={i} x1={15 - dx} y1={10 - dy} x2={15 + dx} y2={10 + dy} />;
+      })}
+    </g>
+    <circle cx={15} cy={10} r={0.5} fill="#000080" />
+  </>
+);
+
+const BANGLADESH = (
+  <>
+    <rect width={30} height={20} fill="#006a4e" />
+    {/* The red disc sits a little toward the flagpole. */}
+    <circle cx={13.5} cy={10} r={6} fill="#f42a41" />
+  </>
+);
+
 const FLAGS: Record<string, ReactNode> = {
   en_US: UNITED_STATES,
   de: bands(['#000', '#dd0000', '#ffce00']),
@@ -89,23 +114,8 @@ const FLAGS: Record<string, ReactNode> = {
   es_MX: MEXICO,
   ru: bands(['#fff', '#0039a6', '#d52b1e']),
   pl: bands(['#fff', '#dc143c']),
-  // Arabic is many countries' language, so no one flag: the letter ع (ʿayn) in pan-Arab green.
-  ar: (
-    <>
-      <rect width={30} height={20} fill="#007a3d" />
-      <text
-        x={15}
-        y={15.5}
-        textAnchor="middle"
-        fontSize={15}
-        fontWeight={700}
-        fill="#fff"
-        fontFamily="'Segoe UI', 'Noto Sans Arabic', 'Geeza Pro', sans-serif"
-      >
-        ع
-      </text>
-    </>
-  ),
+  hi: INDIA,
+  bn: BANGLADESH,
 };
 
 /** The flag that stands for a language, as a small decorative image. */

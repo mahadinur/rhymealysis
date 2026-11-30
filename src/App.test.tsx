@@ -250,20 +250,6 @@ describe('App', () => {
     });
   });
 
-  it('writes Arabic right to left', async () => {
-    render(<App />);
-    chooseLanguage('Arabic');
-    fireEvent.change(screen.getByLabelText('Lyrics'), { target: { value: 'قلبي' } });
-    expect(screen.getByLabelText('Lyrics')).toHaveAttribute('dir', 'rtl');
-    const syllable = await screen.findByText(
-      'بي',
-      { selector: '[data-vowel]' },
-      { timeout: 15_000 },
-    );
-    expect(syllable).toHaveAttribute('data-vowel', 'iː');
-    expect(syllable.closest('[dir]')).toHaveAttribute('dir', 'rtl');
-  });
-
   describe('reordering tabs', () => {
     const tabNames = () => screen.getAllByRole('tab').map((t) => t.textContent);
 
@@ -493,6 +479,20 @@ describe('App', () => {
       expect(screen.getByRole('status')).toHaveTextContent('Opened “Mon refrain”');
       expect(window.location.pathname).toBe('/');
       expect(screen.getAllByRole('tab')).toHaveLength(2);
+    });
+
+    it('opens a song shared in a language the app no longer has in US English', async () => {
+      await testShareStore.create(
+        'OldArabic1',
+        JSON.stringify({ title: 'قديم', lyrics: 'يا قلبي', language: 'ar' }),
+      );
+      window.history.replaceState(null, '', '/s/OldArabic1');
+      render(<App />);
+      expect(await screen.findByRole('tab', { name: 'قديم' })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      );
+      expect(languageMenu()).toHaveTextContent('English (US)');
     });
 
     it('explains when a shared link doesn’t exist', async () => {

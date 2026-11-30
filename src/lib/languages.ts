@@ -43,10 +43,6 @@ export interface LanguageConfig {
    * word from an unfortunate one.
    */
   vowelExamples?: Readonly<Record<string, string>>;
-  /** Written right to left. */
-  direction?: 'rtl';
-  /** Arabic script: looked up without vowel marks, with prefixes like و and ال handled (src/lib/arabic.ts). */
-  script?: 'arabic';
   /**
    * Where the build script gets the word list. Default: ipa-dict's `<code>.txt`.
    * WikiPron lists (https://github.com/CUNY-CL/wikipron) have spaces between
@@ -54,11 +50,7 @@ export interface LanguageConfig {
    */
   source?: {
     file: string;
-    /**
-     * 'arabic': ipa-dict's ar.txt, cleaned up and merged with WikiPron's
-     * ara_arab_broad.tsv from the same folder (see scripts/arabic-data.ts).
-     */
-    format: 'ipa-dict' | 'wikipron' | 'arabic';
+    format: 'ipa-dict' | 'wikipron';
     /**
      * For WikiPron lists without stress: the vowels that only appear stressed,
      * because unstressed ones are reduced (Russian о → ɐ/ə). See `markStress`
@@ -214,23 +206,82 @@ export const LANGUAGES: readonly LanguageConfig[] = [
       'i w we z ze na nie się to że do o a ale jak co od po za u tak już mi mnie ja ty on ona ono my wy oni one ich jest był być ten ta te tym tej mój moja twój twoja jej go mu',
   },
   {
-    code: 'ar',
-    name: 'Arabic',
-    nativeName: 'العربية',
-    locale: 'ar',
-    direction: 'rtl',
-    script: 'arabic',
+    code: 'hi',
+    name: 'Hindi',
+    nativeName: 'हिन्दी',
+    locale: 'hi',
     phonology: {},
-    // Arabic rhyme rests on the last syllable (its vowel and final consonant).
+    // Hindi stress is weak; rhymes rest on the last syllable (often followed by a repeated refrain word).
     marksStress: false,
     unmarkedStress: 'final',
-    // Short vowels aren't written, so one letter can spell a consonant, its doubling and a vowel (ش → ʃʃa).
+    // A consonant letter can carry its vowel and the next syllable's doubled consonant (ह in मोहब्बत: ɦəb).
     maxSoundsPerLetter: 3,
-    source: { file: 'ar.txt', format: 'arabic' },
-    // heart, fire, girl, holiday, love, light
-    vowelExamples: { a: 'قلب', aː: 'نار', i: 'بنت', iː: 'عيد', u: 'حب', uː: 'نور' },
+    source: { file: 'hin_deva_broad.tsv', format: 'wikipron' },
+    // today, tomorrow, heart, game, song, joy, peacock, far, why, in, mother, is, and, am
+    vowelExamples: {
+      ɑː: 'आज',
+      ə: 'कल',
+      ɪ: 'दिल',
+      eː: 'खेल',
+      iː: 'गीत',
+      ʊ: 'सुख',
+      oː: 'मोर',
+      uː: 'दूर',
+      õː: 'क्यों',
+      ẽː: 'में',
+      ɑ̃ː: 'माँ',
+      ɛː: 'है',
+      ɔː: 'और',
+      ũː: 'हूँ',
+    },
     functionWords:
-      'في من على الى إلى عن مع هو هي انا أنا انت أنت نحن هم ما لا لم لن ان أن إن قد يا كل هذا هذه ذلك التي الذي',
+      'है हैं था थी थे हो का की के को में से पर ने और भी तो ही ना न क्या यह वह ये वो मैं तू तुम हम मेरा मेरी मेरे तेरा तेरी तेरे',
+  },
+  {
+    code: 'bn',
+    name: 'Bengali (Bangladesh)',
+    nativeName: 'বাংলা',
+    locale: 'bn-BD',
+    phonology: {},
+    // Bengali stresses a word's first syllable lightly; rhymes rest on the last one.
+    marksStress: false,
+    unmarkedStress: 'final',
+    // The Dhaka pronunciation, as spoken in Bangladesh.
+    source: {
+      file: 'ben_beng_dhaka_broad.tsv',
+      format: 'wikipron',
+      replace: {
+        // Glides written as non-syllabic vowels (ভাই bʱai̯) are the consonants y and w.
+        i̯: 'j',
+        e̯: 'j',
+        u̯: 'w',
+        o̯: 'w',
+        ʊ̯: 'w',
+        // Bengali vowels have no length, and a few sounds are written several ways.
+        aː: 'a',
+        iː: 'i',
+        uː: 'u',
+        eː: 'e',
+        oː: 'o',
+        ɔː: 'ɔ',
+        iˑ: 'i',
+        uˑ: 'u',
+        ä: 'a',
+        ā: 'a',
+        ɑ: 'a',
+        ɛ: 'æ',
+        ɒ: 'ɔ',
+        ɐ: 'ɔ',
+        ə: 'ɔ',
+        ɪ: 'i',
+        ʊ: 'u',
+        '‿': '',
+      },
+    },
+    // today, home, eye, day, flower, country, one
+    vowelExamples: { a: 'আজ', ɔ: 'ঘর', o: 'চোখ', i: 'দিন', u: 'ফুল', e: 'দেশ', æ: 'এক' },
+    functionWords:
+      'আমি তুমি তুই সে এই ওই আর ও না কি কী যে এ তো আছে ছিল হয় করে থেকে দিয়ে আমার তোমার তোর তার',
   },
 ];
 

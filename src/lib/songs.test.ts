@@ -35,6 +35,21 @@ describe('songTitle', () => {
   });
 });
 
+describe('parseSavedSongs: languages', () => {
+  it('opens songs in a language the app no longer has in US English', () => {
+    const saved = parseSavedSongs(
+      JSON.stringify({
+        songs: [
+          { id: 'a', title: null, lyrics: 'x', language: 'ar' },
+          { id: 'b', title: null, lyrics: 'y', language: 'hi' },
+        ],
+        activeId: 'a',
+      }),
+    );
+    expect(saved?.songs.map((s) => s.language)).toEqual(['en_US', 'hi']);
+  });
+});
+
 describe('songsReducer', () => {
   it('adds an empty song and switches to it', () => {
     const state = songsReducer(two, { type: 'add', id: 'c', language: 'de' });

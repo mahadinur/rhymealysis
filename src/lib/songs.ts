@@ -1,5 +1,5 @@
 import { sectionHeading } from './analyze';
-import { DEFAULT_LANGUAGE } from './languages';
+import { DEFAULT_LANGUAGE, LANGUAGE_BY_CODE } from './languages';
 import type { SharedSong } from './shares';
 
 /** The open songs (tabs) and the state changes they support. Pure, so it's easy to test. */
@@ -172,12 +172,12 @@ export function parseSavedSongs(json: string | null): SongsState | null {
     const active = valid.find((s) => s.id === activeId) ?? valid[0]!;
     return {
       songs: valid.map(({ id, title, lyrics, language, sharedFrom, share }) => {
-        // Songs saved before languages were added are in US English.
+        // Songs saved before languages were added, or in one since removed, open in US English.
         const song: Song = {
           id,
           title,
           lyrics,
-          language: typeof language === 'string' ? language : DEFAULT_LANGUAGE,
+          language: language && LANGUAGE_BY_CODE.has(language) ? language : DEFAULT_LANGUAGE,
         };
         if (typeof sharedFrom === 'string') song.sharedFrom = sharedFrom;
         if (typeof share?.id === 'string' && typeof share.snapshot === 'string') {
