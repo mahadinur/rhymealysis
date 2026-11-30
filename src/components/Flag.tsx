@@ -100,6 +100,24 @@ const BANGLADESH = (
   </>
 );
 
+/** Tamil is official in India, Sri Lanka and Singapore, so no one flag: the letter த (ta). */
+const TAMIL = (
+  <>
+    <rect width={30} height={20} fill="#9b1c31" />
+    <text
+      x={15}
+      y={14.6}
+      textAnchor="middle"
+      fontSize={12.5}
+      fontWeight={700}
+      fill="#fff"
+      fontFamily="'Nirmala UI', 'Noto Sans Tamil', 'Tamil Sangam MN', sans-serif"
+    >
+      த
+    </text>
+  </>
+);
+
 const FLAGS: Record<string, ReactNode> = {
   en_US: UNITED_STATES,
   de: bands(['#000', '#dd0000', '#ffce00']),
@@ -116,6 +134,7 @@ const FLAGS: Record<string, ReactNode> = {
   pl: bands(['#fff', '#dc143c']),
   hi: INDIA,
   bn: BANGLADESH,
+  ta: TAMIL,
 };
 
 /** The flag that stands for a language, as a small decorative image. */

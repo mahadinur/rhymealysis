@@ -138,6 +138,16 @@ describe('findRhymes in other languages', () => {
     expect(rhymingWords('Я иду домой\nпо дороге с тобой', 'ru')).toEqual(['домой', 'тобой']);
   });
 
+  it('Tamil: rhymes on the last syllable, extended back while vowels match', () => {
+    expect(rhymingWords('என் இதயம்\nஉன் உதயம்', 'ta')).toEqual(['இதயம்:.xx', 'உதயம்:.xx']);
+    expect(rhymingWords('கண்ணில் ஒரு கனவு\nநெஞ்சில் ஒரு நினைவு', 'ta')).toEqual([
+      'கண்ணில்:.x',
+      'கனவு:..x',
+      'நெஞ்சில்:.x',
+      'நினைவு:..x',
+    ]);
+  });
+
   it('Hindi and Bengali: rhyme on the last syllable', () => {
     expect(rhymingWords('तेरा दिल\nमेरा दिल भी मिल', 'hi')).toEqual(['दिल', 'दिल', 'मिल']);
     expect(rhymingWords('तू मेरा सपना\nतू ही है अपना', 'hi')).toEqual(['सपना:.x', 'अपना:.x']);

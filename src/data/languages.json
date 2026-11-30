@@ -873,5 +873,80 @@
       "trainedOn": "6387",
       "rules": "5231"
     }
+  },
+  "ta": {
+    "code": "ta",
+    "words": 10095,
+    "vowels": [
+      {
+        "key": "ɐ",
+        "example": "கண்",
+        "share": 0.3348
+      },
+      {
+        "key": "ʊ",
+        "example": "புல்",
+        "share": 0.183
+      },
+      {
+        "key": "ɪ",
+        "example": "வில்",
+        "share": 0.1782
+      },
+      {
+        "key": "ɑː",
+        "example": "பால்",
+        "share": 0.1103
+      },
+      {
+        "key": "ɐɪ",
+        "example": "கை",
+        "share": 0.0621
+      },
+      {
+        "key": "e",
+        "example": "பெண்",
+        "share": 0.0318
+      },
+      {
+        "key": "o",
+        "example": "பொன்",
+        "share": 0.0226
+      },
+      {
+        "key": "eː",
+        "example": "தேன்",
+        "share": 0.0213
+      },
+      {
+        "key": "oː",
+        "example": "தோள்",
+        "share": 0.0201
+      },
+      {
+        "key": "uː",
+        "example": "பூ",
+        "share": 0.0175
+      },
+      {
+        "key": "iː",
+        "example": "மீன்",
+        "share": 0.0172
+      },
+      {
+        "key": "ɐʊ",
+        "example": "தௌலத்",
+        "share": 0.0011
+      }
+    ],
+    "accuracy": {
+      "heldOutWords": "185",
+      "syllableCount": "95.1%",
+      "lastVowel": "98.9%",
+      "allVowels": "95.1%",
+      "phonemeErrorRate": "5.4%",
+      "trainedOn": "9910",
+      "rules": "4373"
+    }
   }
 }

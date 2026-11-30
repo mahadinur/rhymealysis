@@ -102,9 +102,10 @@ describe('Polish', () => {
   });
 });
 
-describe('Hindi and Bengali', () => {
+describe('Hindi, Bengali and Tamil', () => {
   const hindi = testLexicon('hi');
   const bengali = testLexicon('bn');
+  const tamil = testLexicon('ta');
   const split = (lexicon: typeof hindi, word: string) =>
     lexicon.splitSpelling(word, lexicon.lookup(word)!);
 
@@ -113,6 +114,8 @@ describe('Hindi and Bengali', () => {
     expect(hindi.lookup('ज़िंदगी')?.ipa).toBe('d͡ʒɪnd̪əɡiː');
     expect(bengali.lookup('ভালোবাসা')?.ipa).toBe('bʱalobaʃa');
     expect(bengali.lookup('ভাই')?.ipa).toBe('bʱaj'); // the glide is a consonant
+    expect(tamil.lookup('காதல்')?.ipa).toBe('kɑːd̪ɐl');
+    expect(tamil.lookup('மழை')?.nuclei.map((n) => n.vowel)).toEqual(['ɐ', 'ɐɪ']); // ai is one vowel
   });
 
   it('splits syllables without breaking a vowel sign or a joined cluster', () => {
@@ -120,12 +123,14 @@ describe('Hindi and Bengali', () => {
     expect(split(hindi, 'तुम्हारा')).toEqual(['तु', 'म्हा', 'रा']);
     expect(split(hindi, 'मोहब्बत')).toEqual(['मो', 'ह', 'ब्बत']);
     expect(split(bengali, 'ভালোবাসা')).toEqual(['ভা', 'লো', 'বা', 'সা']);
+    expect(split(tamil, 'பத்தியம்')).toEqual(['ப', 'த்தி', 'யம்']);
 
     const MARK = /^\p{M}/u;
-    const VIRAMA = /[\u094D\u09CD]$/u;
+    const VIRAMA = /[\u094D\u09CD\u0BCD]$/u;
     for (const [lexicon, code] of [
       [hindi, 'hi'],
       [bengali, 'bn'],
+      [tamil, 'ta'],
     ] as const) {
       for (const word of [...testLanguage(code).words.keys()].slice(0, 2000)) {
         const pieces = split(lexicon, word);
@@ -164,6 +169,7 @@ describe('bundled language data', () => {
       'pl',
       'hi',
       'bn',
+      'ta',
     ]);
     for (const { code } of AVAILABLE_LANGUAGES) {
       // The Wiktionary-only lists (Bengali) are much smaller than ipa-dict's.

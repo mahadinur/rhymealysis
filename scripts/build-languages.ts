@@ -5,9 +5,9 @@
  *   npm run build:languages -- <source folder…> [language codes…] [--vowels-only]
  *
  * Each language's word list is looked for in the source folders: ipa-dict's
- * data folder has `<code>.txt` for most languages; Russian, Polish, Hindi and
- * Bengali come from WikiPron (`rus_cyrl_narrow.tsv`, `pol_latn_broad.tsv`,
- * `hin_deva_broad.tsv`, `ben_beng_dhaka_broad.tsv`, from
+ * data folder has `<code>.txt` for most languages; Russian, Polish, Hindi,
+ * Bengali and Tamil come from WikiPron (`rus_cyrl_narrow.tsv`, `pol_latn_broad.tsv`,
+ * `hin_deva_broad.tsv`, `ben_beng_dhaka_broad.tsv`, `tam_taml_broad.tsv`, from
  * https://github.com/CUNY-CL/wikipron/tree/master/data/scrape/tsv).
  *
  * For each language it writes, into public/lang:

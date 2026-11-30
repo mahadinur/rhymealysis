@@ -6,14 +6,14 @@
 Paste in a verse and every syllable is coloured by its vowel sound, so internal rhymes, multisyllabic
 rhymes and assonance chains jump out at a glance — even when the spelling hides them
 (_night_ / _light_ / _bite_ / _sky_ / _I_ all share one colour). Works in **English, Spanish, French,
-German, Russian, Polish, Hindi and Bengali**.
+German, Russian, Polish, Hindi, Bengali and Tamil**.
 
 ## Features
 
 - **Rhymes only mode**: colour just the syllables that rhyme with something nearby (end rhymes,
   internal rhymes, multisyllabic and multi-word rhymes), instead of every vowel.
 - **Several languages**: English (US), Spanish (Spain, Mexico), French (France, Québec), German,
-  Russian, Polish, Hindi and Bengali (Bangladesh), chosen per song from the menu above the lyrics. Each has its own vowel colours and
+  Russian, Polish, Hindi, Bengali (Bangladesh) and Tamil, chosen per song from the menu above the lyrics. Each has its own vowel colours and
   legend.
 - **Syllable-level colouring** for every vowel sound: for English, the 15 vowels of General American
   plus `-ing` endings as their own rhyme family; nasal vowels in French, long vowels and diphthongs
@@ -127,9 +127,9 @@ lyrics ─▶ tokenise ─▶ look up pronunciation ─▶ extract vowel nuclei 
 ### Languages and their data
 
 The word lists come from [ipa-dict](https://github.com/open-dict-data/ipa-dict), and Russian's,
-Polish's, Hindi's and Bengali's from [WikiPron](https://github.com/CUNY-CL/wikipron)
-(`rus_cyrl_narrow.tsv`, `pol_latn_broad.tsv`, `hin_deva_broad.tsv`, and the Dhaka pronunciation
-`ben_beng_dhaka_broad.tsv`). The build script
+Polish's, Hindi's, Bengali's and Tamil's from [WikiPron](https://github.com/CUNY-CL/wikipron)
+(`rus_cyrl_narrow.tsv`, `pol_latn_broad.tsv`, `hin_deva_broad.tsv`, the Dhaka pronunciation
+`ben_beng_dhaka_broad.tsv`, and `tam_taml_broad.tsv`). The build script
 turns them into compressed files in `public/lang` (loaded only when a song uses that language), trains
 a letter-to-sound model for each one, and records each language's vowel sounds and example words in
 `src/data/languages.json`:
@@ -149,8 +149,8 @@ syllable; its list is tidied instead: rare or old-fashioned symbols become the u
 _y_, ɫ → w for _ł_), and of several transcriptions the standard one is kept (final _ę_ said "e";
 _ą_/_ę_ before _s_, _z_ said with a nasal glide, _cząstek_ t͡ʂɔw̃stɛk).
 
-Hindi and Bengali rhyme on a word's last syllable. Their scripts write vowels as signs on consonants
-and join consonants into clusters with a virama (्, ্), so syllables are never split before a vowel
+Hindi, Bengali and Tamil rhyme on a word's last syllable. Their scripts write vowels as signs on
+consonants and join consonants into clusters with a virama (्, ্, ்), so syllables are never split before a vowel
 sign or after a virama (_ज़िं·द·गी_, _तु·म्हा·रा_). Bengali's list marks glides as non-syllabic vowels
 (_ভাই_ bʱai̯); they're read as the consonants y and w, and its vowels' length marks are dropped.
 Bengali's list is small (6,500 words), so its words are estimated from their spelling more often.
@@ -186,6 +186,7 @@ Measured on about 2,500 words per language held out of training:
 | Polish           | 146,081 |                99.6% |            99.6% |             98.9% |
 | Hindi            |  30,379 |                91.4% |            99.2% |             90.6% |
 | Bengali          |   6,513 |                81.7% |            89.7% |             72.2% |
+| Tamil            |  10,095 |                95.1% |            98.9% |             95.1% |
 
 English is by far the hardest: its spelling is irregular and its word list is full of names.
 
@@ -245,7 +246,7 @@ scripts/
 ## Credits
 
 Pronunciation data from [ipa-dict](https://github.com/open-dict-data/ipa-dict) by dohliam and
-contributors, MIT licensed (see `public/lang/LICENSE-ipa-dict.txt`). Russian, Polish, Hindi and Bengali pronunciations from
+contributors, MIT licensed (see `public/lang/LICENSE-ipa-dict.txt`). Russian, Polish, Hindi, Bengali and Tamil pronunciations from
 [WikiPron](https://github.com/CUNY-CL/wikipron) (Lee et al., 2020), drawn from
 [Wiktionary](https://en.wiktionary.org/) and licensed
 [CC BY-SA](https://creativecommons.org/licenses/by-sa/4.0/) (see `public/lang/LICENSE-wikipron.txt`). The US English list is an IPA

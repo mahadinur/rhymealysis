@@ -283,6 +283,56 @@ export const LANGUAGES: readonly LanguageConfig[] = [
     functionWords:
       'আমি তুমি তুই সে এই ওই আর ও না কি কী যে এ তো আছে ছিল হয় করে থেকে দিয়ে আমার তোমার তোর তার',
   },
+  {
+    code: 'ta',
+    name: 'Tamil',
+    nativeName: 'தமிழ்',
+    locale: 'ta',
+    phonology: {},
+    // Tamil stresses a word's first syllable lightly; song rhymes rest on the last one.
+    marksStress: false,
+    unmarkedStress: 'final',
+    source: {
+      file: 'tam_taml_broad.tsv',
+      format: 'wikipron',
+      // A few entries write the usual vowels with other symbols.
+      replace: {
+        a: 'ɐ',
+        ə: 'ɐ',
+        aː: 'ɑː',
+        əː: 'ɑː',
+        i: 'ɪ',
+        u: 'ʊ',
+        ɯ: 'ʊ',
+        ɨ: 'ʊ',
+        ɛ: 'e',
+        æ: 'e',
+        ɛː: 'eː',
+        æː: 'eː',
+        ɔ: 'o',
+        ɒ: 'o',
+        ɐʰ: 'ɐ',
+        əʰ: 'ɐ',
+        hᵄ: 'h',
+        ː̪: '',
+      },
+    },
+    // eye, grass, bow, milk, hand, woman, gold, honey, shoulder, flower, fish
+    vowelExamples: {
+      ɐ: 'கண்',
+      ʊ: 'புல்',
+      ɪ: 'வில்',
+      ɑː: 'பால்',
+      ɐɪ: 'கை',
+      e: 'பெண்',
+      o: 'பொன்',
+      eː: 'தேன்',
+      oː: 'தோள்',
+      uː: 'பூ',
+      iː: 'மீன்',
+    },
+    functionWords: 'நான் நீ நீங்கள் அவன் அவள் அது இது அந்த இந்த என் உன் ஒரு இல்லை தான் என்ன',
+  },
 ];
 
 export const DEFAULT_LANGUAGE = 'en_US';
