@@ -135,6 +135,35 @@ describe('RhymeBuilder', () => {
     expect(gol.queryByRole('button', { name: 'go' })).not.toBeInTheDocument();
   });
 
+  it('writes Chinese lines without spaces, with different words in matching columns', async () => {
+    const chinese = languageConfig('zh_hans');
+    const chineseIndex = await buildRhymeIndex(testLanguage('zh_hans').words, chinese);
+    const words = analyzeText('娃娃想妈妈', testLexicon('zh_hans'))
+      .flat()
+      .filter((t): t is WordToken => t.kind === 'word');
+    render(
+      <RhymeBuilder
+        words={words}
+        index={chineseIndex}
+        palette={new Map(languageVowels('zh_hans').map((v) => [v.key, v]))}
+        language={chinese}
+        matchEnding
+        onMatchEndingChange={() => {}}
+        onClose={() => {}}
+        position={{ top: 0, left: 0 }}
+      />,
+    );
+    expect(screen.getByRole('dialog', { name: 'Rhymes for 娃娃想妈妈' })).toBeInTheDocument();
+    const text = line().textContent!;
+    expect(text).not.toContain(' ');
+    const [first, , last] = within(screen.getByRole('dialog'))
+      .getAllByRole('button', { pressed: true })
+      .filter((b) => b.closest('ul'))
+      .map((b) => b.textContent);
+    expect(first).not.toBe(last);
+    expect(text).toBe(`${first}${text.slice(first!.length, -last!.length)}${last}`);
+  });
+
   it('waits for the word index', () => {
     open('crazy night', { index: null });
     expect(screen.getByText('Gathering words…')).toBeInTheDocument();

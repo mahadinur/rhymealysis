@@ -118,6 +118,26 @@ const TAMIL = (
   </>
 );
 
+/** Chinese is written in two scripts used across several countries, so a character tile for each. */
+function hanTile(character: string, fill: string): ReactNode {
+  return (
+    <>
+      <rect width={30} height={20} fill={fill} />
+      <text
+        x={15}
+        y={14.8}
+        textAnchor="middle"
+        fontSize={13}
+        fontWeight={700}
+        fill="#fff"
+        fontFamily="'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif"
+      >
+        {character}
+      </text>
+    </>
+  );
+}
+
 /** Philippines: blue over red, a white triangle at the hoist with the sun and three stars. */
 const PHILIPPINES = (
   <>
@@ -155,6 +175,8 @@ const FLAGS: Record<string, ReactNode> = {
   bn: BANGLADESH,
   ta: TAMIL,
   tl: PHILIPPINES,
+  zh_hans: hanTile('简', '#c8102e'),
+  zh_hant: hanTile('繁', '#8a1538'),
 };
 
 /** The flag that stands for a language, as a small decorative image. */

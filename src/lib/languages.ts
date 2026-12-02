@@ -45,6 +45,11 @@ export interface LanguageConfig {
   /** Uses the hand-tuned English spelling rules and contraction handling. */
   english?: boolean;
   /**
+   * Written in Chinese characters: no spaces between words, so words are found by
+   * dictionary lookup, and each character is one syllable. The hover bar shows pinyin.
+   */
+  han?: boolean;
+  /**
    * Hand-picked example words for the vowel legend, by vowel key. Otherwise the
    * build script picks them, by spelling alone, which can't tell a pleasant
    * word from an unfortunate one.
@@ -74,6 +79,11 @@ export interface LanguageConfig {
      * The usual way may be several sounds, space-separated.
      */
     replace?: Readonly<Record<string, string>>;
+    /**
+     * Chinese: the everyday reading of characters whose dictionary entries put a
+     * rarer one first and whose compounds mislead too (还 hái, not huán).
+     */
+    readings?: Readonly<Record<string, string>>;
     /** How to choose between a word's transcriptions when stress doesn't decide. */
     variants?: {
       /** Avoid ones ending in this sound (Polish final ę is said "e", not "ew̃"). */
@@ -83,6 +93,44 @@ export interface LanguageConfig {
     };
   };
 }
+
+/**
+ * Mandarin syllable finals (as ipa-dict writes them) grouped into the rhyme
+ * groups songwriters use (the "thirteen tracks", 十三辙), each named by its
+ * pinyin final. A glide after the initial (花 xwa, 家 tɕja) is written as a
+ * consonant, so it's already left out; one written as a vowel (快 kʰuaɪ) is
+ * folded in here.
+ */
+const MANDARIN_FINALS: Readonly<Record<string, string>> = {
+  a: 'a', // 发花: a ia ua
+  ɔ: 'o', // 梭波: o uo e
+  uɔ: 'o',
+  ɤ: 'o',
+  ɛ: 'ie', // 乜斜: ie üe
+  œ: 'ie',
+  i: 'i', // 一七: i ü, and the "i" of zhi, chi, shi, ri, zi, ci, si
+  y: 'i',
+  ɚ: 'i',
+  ɯ: 'i',
+  u: 'u', // 姑苏
+  aɪ: 'ai', // 怀来: ai uai
+  uaɪ: 'ai',
+  eɪ: 'ei', // 灰堆: ei ui
+  ɑʊ: 'ao', // 遥条: ao iao
+  oʊ: 'ou', // 由求: ou iu
+  an: 'an', // 言前: an ian uan üan
+  ɛn: 'an',
+  œn: 'an',
+  ən: 'en', // 人辰: en in un ün
+  ɪn: 'en',
+  uən: 'en',
+  yn: 'en',
+  ɑŋ: 'ang', // 江阳: ang iang uang
+  ɤŋ: 'eng', // 中东: eng ing ong iong
+  ɪŋ: 'eng',
+  ʊŋ: 'eng',
+  aɻ: 'er', // 儿
+};
 
 const ENGLISH_FUNCTION_WORDS =
   'a an the and or but nor so if as at by for from in into of off on onto to up with ' +
@@ -344,6 +392,82 @@ export const LANGUAGES: readonly LanguageConfig[] = [
       iː: 'மீன்',
     },
     functionWords: 'நான் நீ நீங்கள் அவன் அவள் அது இது அந்த இந்த என் உன் ஒரு இல்லை தான் என்ன',
+  },
+  {
+    code: 'zh_hans',
+    name: 'Chinese (Simplified)',
+    nativeName: '简体中文',
+    locale: 'zh-Hans',
+    phonology: {
+      syllableSeparators: true,
+      finals: MANDARIN_FINALS,
+    },
+    // Mandarin has tones rather than stress; songs rhyme on a line's last syllable.
+    marksStress: false,
+    unmarkedStress: 'final',
+    spokenStress: 'none',
+    han: true,
+    source: {
+      file: 'zh_hans.txt',
+      format: 'ipa-dict',
+      // still, all, give, (verb)-ing, differ, (name prefix) a
+      readings: { 还: 'xaɪ˧˥', 都: 'toʊ˥˥', 给: 'keɪ˨˩˦', 着: 'ʈʂɤ˧', 差: 'ʈʂʰa˥˩', 阿: 'a˥˥' },
+    },
+    // flower, I, night, you, road, love, beautiful, good, walk, sky, heart, light, dream, child
+    vowelExamples: {
+      a: '花',
+      o: '我',
+      ie: '夜',
+      i: '你',
+      u: '路',
+      ai: '爱',
+      ei: '美',
+      ao: '好',
+      ou: '走',
+      an: '天',
+      en: '心',
+      ang: '光',
+      eng: '梦',
+      er: '儿',
+    },
+    functionWords: '的 了 吗 呢 吧 啊 呀 着 过 地 得 之 和 与 在 是 也 都 就 又',
+  },
+  {
+    code: 'zh_hant',
+    name: 'Chinese (Traditional)',
+    nativeName: '繁體中文',
+    locale: 'zh-Hant',
+    phonology: {
+      syllableSeparators: true,
+      finals: MANDARIN_FINALS,
+    },
+    // Mandarin has tones rather than stress; songs rhyme on a line's last syllable.
+    marksStress: false,
+    unmarkedStress: 'final',
+    spokenStress: 'none',
+    han: true,
+    source: {
+      file: 'zh_hant.txt',
+      format: 'ipa-dict',
+      readings: { 還: 'xaɪ˧˥', 都: 'toʊ˥˥', 給: 'keɪ˨˩˦', 著: 'ʈʂɤ˧', 差: 'ʈʂʰa˥˩', 阿: 'a˥˥' },
+    },
+    vowelExamples: {
+      a: '花',
+      o: '我',
+      ie: '夜',
+      i: '你',
+      u: '路',
+      ai: '愛',
+      ei: '美',
+      ao: '好',
+      ou: '走',
+      an: '天',
+      en: '心',
+      ang: '光',
+      eng: '夢',
+      er: '兒',
+    },
+    functionWords: '的 了 嗎 呢 吧 啊 呀 著 過 地 得 之 和 與 在 是 也 都 就 又',
   },
   {
     code: 'tl',

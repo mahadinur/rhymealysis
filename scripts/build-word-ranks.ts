@@ -17,6 +17,8 @@ import { LANGUAGES } from '../src/lib/languages.ts';
 /** More than this and the file grows without changing what the columns show first. */
 const MAX_WORDS = 25_000;
 const OUTPUT_DIR = 'public/lang';
+/** FrequencyWords' names for languages whose code doesn't start with theirs. */
+const FREQUENCY_LIST: Readonly<Record<string, string>> = { zh_hans: 'zh_cn', zh_hant: 'zh_tw' };
 
 const [sourceDir, ...codes] = process.argv.slice(2);
 if (!sourceDir) {
@@ -29,7 +31,7 @@ if (!sourceDir) {
 for (const language of LANGUAGES) {
   if (codes.length > 0 && !codes.includes(language.code)) continue;
   // Regional variants share their language's counts (fr_QC uses French).
-  const short = language.code.split('_')[0]!;
+  const short = FREQUENCY_LIST[language.code] ?? language.code.split('_')[0]!;
   const source = [`${short}_50k.txt`, `${short}_full.txt`]
     .map((name) => join(sourceDir, short, name))
     .find((path) => existsSync(path));

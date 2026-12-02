@@ -20,6 +20,12 @@ export interface PhonologyConfig {
   doubleVowelsAreLong?: boolean;
   /** Give "ɪ" before "ŋ" its own key, "ɪŋ" (the English -ing rhyme family). */
   ingFamily?: boolean;
+  /**
+   * Rhyme groups by syllable final: the vowels plus any consonants up to the end
+   * of the syllable, mapped to the group's key (Mandarin "ɑŋ" → "ang", "ɪŋ" → "eng").
+   * Needs `syllableSeparators`. Finals not listed keep their vowel key.
+   */
+  finals?: Readonly<Record<string, string>>;
 }
 
 export type Stress = 'primary' | 'secondary' | 'none';
@@ -230,6 +236,17 @@ export function parseIpa(ipa: string, config: PhonologyConfig = {}): ParsedIpa {
     if (config.ingFamily && key === 'ɪ') {
       const after = items[i + 1];
       if (isPhone(after) && after.phone.base === 'ŋ') key = 'ɪŋ';
+    }
+
+    if (config.finals) {
+      // The final: this vowel and the consonants after it, up to the end of the syllable.
+      let final = key;
+      for (let j = i + 1; j < items.length; j++) {
+        const next = items[j]!;
+        if (next.type !== 'phone' || next.phone.kind !== 'consonant') break;
+        final += next.phone.base;
+      }
+      key = config.finals[final] ?? config.finals[key] ?? key;
     }
 
     nuclei.push({ vowel: key, stress: pendingStress });

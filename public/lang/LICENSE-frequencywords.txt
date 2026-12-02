@@ -1,6 +1,6 @@
 The word rankings in *.rank.txt.gz are derived from Hermit Dave's FrequencyWords
-word lists (content/2018/<language>/<language>_50k.txt, or _full.txt for Hindi
-and Tamil):
+word lists (content/2018/<language>/<language>_50k.txt, or _full.txt for Hindi,
+Tamil and Tagalog; zh_cn and zh_tw for Simplified and Traditional Chinese):
 
   https://github.com/hermitdave/FrequencyWords
 

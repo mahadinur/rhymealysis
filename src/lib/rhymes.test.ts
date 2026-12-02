@@ -154,6 +154,14 @@ describe('findRhymes in other languages', () => {
     expect(rhymingWords('মনের কথা বলি\nচলো একসাথে চলি', 'bn')).toEqual(['বলি:.x', 'চলি']);
   });
 
+  it('Chinese: rhymes by rhyme group on the last syllable', () => {
+    expect(
+      rhymingWords('天上的星星不说话\n地上的娃娃想妈妈', 'zh_hans').filter((w) =>
+        ['说话', '娃娃', '妈妈'].includes(w.split(':')[0]!),
+      ),
+    ).toEqual(['说话:.x', '娃娃', '妈妈']);
+  });
+
   it('Filipino: rhymes on the last syllable, extended back across words', () => {
     expect(rhymingWords('ikaw ang aking mahal\nsa puso ko ay dasal', 'tl')).toEqual([
       'mahal',

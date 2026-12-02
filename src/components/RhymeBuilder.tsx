@@ -87,7 +87,9 @@ export function RhymeBuilder({
   const dialog = useRef<HTMLDivElement>(null);
   const spoken = useMemo(() => words.filter((w) => w.pronunciation?.nuclei.length), [words]);
   const syllables = useMemo(() => syllablesOf(spoken, language), [spoken, language]);
-  const phrase = spoken.map((w) => w.text).join(' ');
+  // Chinese is written without spaces between words.
+  const gap = language.han ? '' : ' ';
+  const phrase = spoken.map((w) => w.text).join(gap);
 
   // Start split the way the lyrics are: "crazy night" → 2 + 1.
   const [cuts, setCuts] = useState(() =>
@@ -128,7 +130,16 @@ export function RhymeBuilder({
     [index, pieces, options, functionWords],
   );
 
-  const line = columns.map((list, i) => picks[i] ?? list[0] ?? '…').join(' ');
+  // Each column's pick, or its most common word not already used by an earlier column.
+  const chosen = useMemo(() => {
+    const used = new Set<string>();
+    return columns.map((list, i) => {
+      const word = picks[i] ?? list.find((w) => !used.has(w)) ?? list[0];
+      if (word) used.add(word);
+      return word;
+    });
+  }, [columns, picks]);
+  const line = chosen.map((word) => word ?? '…').join(gap);
 
   useEffect(() => {
     dialog.current?.focus();
@@ -250,7 +261,7 @@ export function RhymeBuilder({
           >
             {pieces.map((piece, i) => {
               const list = columns[i] ?? [];
-              const chosen = picks[i] ?? list[0];
+              const pick = chosen[i];
               const label = piece.map((s) => s.text).join('·');
               return (
                 <div key={`${splitKey}-${i}`} className={styles.column}>
@@ -279,7 +290,7 @@ export function RhymeBuilder({
                           <button
                             type="button"
                             className={styles.word}
-                            aria-pressed={word === chosen}
+                            aria-pressed={word === pick}
                             onClick={() => setPicks((p) => ({ ...p, [i]: word }))}
                           >
                             {word}

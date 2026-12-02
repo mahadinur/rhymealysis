@@ -209,6 +209,103 @@ function readWordList(path: string, language: LanguageConfig): Entry[] {
   return entries;
 }
 
+// ---------------------------------------------------------------- Chinese
+
+const HAN_WORD = /^\p{Script=Han}+$/u;
+
+/**
+ * Reads a Chinese ipa-dict list (word<TAB>/syl syl/, /syl syl/…). Chinese has no
+ * spelling-to-sound rules to learn: every character is in the list, and the app
+ * reads unknown text character by character. So this picks each character's
+ * usual reading instead: of a character's listed readings, the one it has most
+ * often inside longer words (还 hái, not huán; 都 dōu, not dū). Characters that
+ * only appear inside longer words get their reading from those.
+ */
+function readHanWordList(path: string, language: LanguageConfig): Entry[] {
+  const lines = readFileSync(path, 'utf8').split(/\r?\n/);
+  const words: { word: string; readings: string[] }[] = [];
+  const counts = new Map<string, Map<string, number>>();
+
+  for (const line of lines) {
+    const tab = line.indexOf('\t');
+    if (tab <= 0) continue;
+    const word = line.slice(0, tab).normalize('NFC');
+    if (!HAN_WORD.test(word)) continue; // proverbs with punctuation, mixed words
+    const readings = line
+      .slice(tab + 1)
+      .split(/\/\s*,\s*\//)
+      .map((r) => r.replace(/^\s*\/|\/\s*$/g, '').trim())
+      .filter(Boolean);
+    if (readings.length === 0) continue;
+    words.push({ word, readings });
+
+    const chars = Array.from(word);
+    const syllables = readings[0]!.split(' ');
+    if (chars.length < 2 || syllables.length !== chars.length) continue;
+    chars.forEach((char, i) => {
+      const row = counts.get(char) ?? new Map<string, number>();
+      counts.set(char, row);
+      row.set(syllables[i]!, (row.get(syllables[i]!) ?? 0) + 1);
+    });
+  }
+
+  const pinned = language.source?.readings ?? {};
+  const usual = (char: string, readings: readonly string[]) => {
+    if (pinned[char]) return pinned[char];
+    const row = counts.get(char);
+    if (!row) return readings[0];
+    return readings.reduce((best, r) => ((row.get(r) ?? 0) > (row.get(best) ?? 0) ? r : best));
+  };
+
+  const entries: Entry[] = [];
+  const seen = new Set<string>();
+  for (const { word, readings } of words) {
+    if (seen.has(word)) continue;
+    seen.add(word);
+    const single = Array.from(word).length === 1;
+    entries.push({ word, ipa: single ? usual(word, readings)! : readings[0]! });
+  }
+  for (const [char, row] of counts) {
+    if (seen.has(char)) continue;
+    entries.push({ word: char, ipa: usual(char, [...row.keys()])! });
+  }
+  return entries;
+}
+
+/**
+ * How well reading character by character works, measured on words of two or
+ * more characters: the app falls back to this for text that isn't a listed word.
+ */
+function hanAccuracy(entries: Entry[], language: LanguageConfig) {
+  const single = new Map(
+    entries.filter((e) => Array.from(e.word).length === 1).map((e) => [e.word, e.ipa]),
+  );
+  const tested = entries
+    .filter((e) => Array.from(e.word).length > 1 && bucket(e.word) < HELD_OUT_PERCENT)
+    .slice(0, MAX_HELD_OUT);
+  let syllables = 0;
+  let vowels = 0;
+  let lastVowel = 0;
+  for (const { word, ipa } of tested) {
+    const predicted = Array.from(word)
+      .map((c) => single.get(c) ?? '')
+      .join(' ');
+    const want = parseIpa(ipa, language.phonology).nuclei.map((n) => n.vowel);
+    const got = parseIpa(predicted, language.phonology).nuclei.map((n) => n.vowel);
+    if (want.length === got.length) syllables++;
+    if (want.join(' ') === got.join(' ')) vowels++;
+    if (want.at(-1) === got.at(-1)) lastVowel++;
+  }
+  const pct = (k: number) => `${((100 * k) / Math.max(tested.length, 1)).toFixed(1)}%`;
+  return {
+    heldOutWords: String(tested.length),
+    syllableCount: pct(syllables),
+    lastVowel: pct(lastVowel),
+    allVowels: pct(vowels),
+    method: 'character by character',
+  };
+}
+
 /** Deterministic pseudo-random number in [0, 100) for a word, for repeatable splits. */
 function bucket(word: string): number {
   let hash = 2166136261;
@@ -510,7 +607,7 @@ for (const language of LANGUAGES.filter((l) => codes.length === 0 || codes.inclu
     );
     continue;
   }
-  const entries = readWordList(path, language);
+  const entries = language.han ? readHanWordList(path, language) : readWordList(path, language);
 
   writeFileSync(
     join(OUTPUT_DIR, `${language.code}.dict.txt.gz`),
@@ -519,7 +616,14 @@ for (const language of LANGUAGES.filter((l) => codes.length === 0 || codes.inclu
 
   const vowels = vowelInventory(entries, language);
   let accuracy = manifest[language.code]?.accuracy ?? {};
-  if (!vowelsOnly) {
+  if (!vowelsOnly && language.han) {
+    // No spelling rules to learn: unknown text is read character by character.
+    writeFileSync(
+      join(OUTPUT_DIR, `${language.code}.g2p.txt.gz`),
+      gzipSync(serializeModel({ rules: new Map(), alignment: new Map() }), { level: 9 }),
+    );
+    accuracy = { ...hanAccuracy(entries, language), rules: '0' };
+  } else if (!vowelsOnly) {
     const trained = train(entries, language);
     writeFileSync(
       join(OUTPUT_DIR, `${language.code}.g2p.txt.gz`),

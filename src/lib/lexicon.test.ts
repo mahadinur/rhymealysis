@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { testLanguage, testLexicon } from '../test/languages';
+import { analyzeText, type WordToken } from './analyze';
 import { parseWordList, pronunciationOf } from './dictionary';
 import { languageVowels } from './languageCatalog';
 import { AVAILABLE_LANGUAGES } from './languageCatalog';
@@ -160,6 +161,46 @@ describe('Filipino (Tagalog)', () => {
   });
 });
 
+describe('Chinese', () => {
+  const words = (text: string, code = 'zh_hans') =>
+    analyzeText(text, testLexicon(code))
+      .flat()
+      .filter((t): t is WordToken => t.kind === 'word');
+
+  it('splits text into words and colours each character by its rhyme group', () => {
+    const tokens = words('天上的星星不说话');
+    expect(tokens.map((w) => w.text)).toEqual(['天上', '的', '星星', '不', '说话']);
+    expect(tokens.find((w) => w.text === '说话')!.segments).toEqual([
+      expect.objectContaining({ text: '说', vowel: 'o' }),
+      expect.objectContaining({ text: '话', vowel: 'a' }),
+    ]);
+  });
+
+  it('reads a character by the word it is in', () => {
+    const final = (text: string, word: string) =>
+      words(text)
+        .find((w) => w.text === word)!
+        .pronunciation!.nuclei.map((n) => n.vowel);
+    expect(final('我去银行', '银行')).toEqual(['en', 'ang']); // háng
+    expect(final('一起行走', '行走')).toEqual(['eng', 'ou']); // xíng
+    expect(final('你还好吗', '还好')).toEqual(['ai', 'ao']); // hái, the everyday reading
+  });
+
+  it('reads words missing from the dictionary from their characters', () => {
+    const china = words('我爱你中国').find((w) => w.text === '中国')!;
+    expect(china.pronunciation!.nuclei.map((n) => n.vowel)).toEqual(['eng', 'o']);
+  });
+
+  it('works in Traditional characters too', () => {
+    expect(words('輕輕的一個吻', 'zh_hant').map((w) => w.segments.map((s) => s.vowel))).toEqual([
+      ['eng', 'eng'],
+      ['o'],
+      ['i', 'o'],
+      ['en'],
+    ]);
+  });
+});
+
 describe('splitting spelling', () => {
   it('uses the hand-tuned rules for English, and the general splitter when they give up', () => {
     expect(split('en_US', 'accommodated')).toEqual(['ac', 'com', 'mo', 'da', 'ted']);
@@ -188,6 +229,8 @@ describe('bundled language data', () => {
       'hi',
       'bn',
       'ta',
+      'zh_hans',
+      'zh_hant',
       'tl',
     ]);
     for (const { code } of AVAILABLE_LANGUAGES) {

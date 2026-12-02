@@ -66,6 +66,11 @@ export function createLexicon(data: LanguageData): Lexicon {
     estimate,
     // English keeps its hand-tuned rules, with the general splitter for words they can't do.
     splitSpelling: (word, pronunciation) => {
+      // Chinese: one character, one syllable.
+      if (config.han) {
+        const chars = Array.from(word);
+        return chars.length === pronunciation.nuclei.length ? chars : null;
+      }
       if (config.english) {
         const pieces = splitEnglishSpelling(word, pronunciation.nuclei.length);
         if (pieces) return pieces;

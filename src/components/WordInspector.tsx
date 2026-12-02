@@ -1,5 +1,6 @@
 import type { WordToken } from '../lib/analyze';
 import type { LanguageConfig } from '../lib/languages';
+import { toPinyin } from '../lib/pinyin';
 import { respell } from '../lib/respell';
 import type { Stress } from '../lib/phonology';
 import { OVERFLOW_STYLE, type VowelStyle } from '../lib/vowels';
@@ -29,7 +30,12 @@ export function WordInspector({ word, rhymesWith, palette, language }: WordInspe
   }
 
   const { pronunciation } = word;
-  const respelling = pronunciation ? respell(pronunciation.ipa, language) : '';
+  // Chinese readers know pinyin; everyone else gets an English-style respelling.
+  const respelling = !pronunciation
+    ? ''
+    : language.han
+      ? toPinyin(pronunciation.ipa)
+      : respell(pronunciation.ipa, language);
   return (
     <div className={styles.inspector} aria-live="polite">
       <span className={styles.word}>{word.text}</span>
@@ -39,9 +45,15 @@ export function WordInspector({ word, rhymesWith, palette, language }: WordInspe
           {respelling && (
             <span
               className={styles.respelling}
-              title="Roughly how it sounds, spelled the English way. The loudest syllable is in capitals."
+              title={
+                language.han
+                  ? 'Pinyin, with tone marks'
+                  : 'Roughly how it sounds, spelled the English way. The loudest syllable is in capitals.'
+              }
             >
-              <span className={styles.respellingLabel}>sounds like</span>
+              <span className={styles.respellingLabel}>
+                {language.han ? 'pinyin' : 'sounds like'}
+              </span>
               <span className={styles.respellingText}>{respelling}</span>
             </span>
           )}
@@ -60,7 +72,9 @@ export function WordInspector({ word, rhymesWith, palette, language }: WordInspe
                 <span
                   key={i}
                   className={styles.nucleus}
-                  title={STRESS_LABEL[nucleus.stress]}
+                  title={
+                    language.han ? `rhyme group “${nucleus.vowel}”` : STRESS_LABEL[nucleus.stress]
+                  }
                   style={{
                     color: info?.color,
                     backgroundColor: info?.background,

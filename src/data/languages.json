@@ -949,6 +949,174 @@
       "rules": "4373"
     }
   },
+  "zh_hans": {
+    "code": "zh_hans",
+    "words": 44659,
+    "vowels": [
+      {
+        "key": "i",
+        "example": "你",
+        "share": 0.1738
+      },
+      {
+        "key": "an",
+        "example": "天",
+        "share": 0.1273
+      },
+      {
+        "key": "eng",
+        "example": "梦",
+        "share": 0.1066
+      },
+      {
+        "key": "u",
+        "example": "路",
+        "share": 0.0882
+      },
+      {
+        "key": "en",
+        "example": "心",
+        "share": 0.0771
+      },
+      {
+        "key": "o",
+        "example": "我",
+        "share": 0.0734
+      },
+      {
+        "key": "ao",
+        "example": "好",
+        "share": 0.0707
+      },
+      {
+        "key": "ang",
+        "example": "光",
+        "share": 0.0588
+      },
+      {
+        "key": "a",
+        "example": "花",
+        "share": 0.052
+      },
+      {
+        "key": "ou",
+        "example": "走",
+        "share": 0.0488
+      },
+      {
+        "key": "ei",
+        "example": "美",
+        "share": 0.0484
+      },
+      {
+        "key": "ie",
+        "example": "夜",
+        "share": 0.0365
+      },
+      {
+        "key": "ai",
+        "example": "爱",
+        "share": 0.0331
+      },
+      {
+        "key": "er",
+        "example": "儿",
+        "share": 0.0052
+      }
+    ],
+    "accuracy": {
+      "heldOutWords": "491",
+      "syllableCount": "100.0%",
+      "lastVowel": "99.2%",
+      "allVowels": "98.4%",
+      "method": "character by character",
+      "rules": "0"
+    }
+  },
+  "zh_hant": {
+    "code": "zh_hant",
+    "words": 48083,
+    "vowels": [
+      {
+        "key": "i",
+        "example": "你",
+        "share": 0.1738
+      },
+      {
+        "key": "an",
+        "example": "天",
+        "share": 0.1285
+      },
+      {
+        "key": "eng",
+        "example": "夢",
+        "share": 0.1055
+      },
+      {
+        "key": "u",
+        "example": "路",
+        "share": 0.0879
+      },
+      {
+        "key": "en",
+        "example": "心",
+        "share": 0.0778
+      },
+      {
+        "key": "o",
+        "example": "我",
+        "share": 0.0734
+      },
+      {
+        "key": "ao",
+        "example": "好",
+        "share": 0.0703
+      },
+      {
+        "key": "ang",
+        "example": "光",
+        "share": 0.0586
+      },
+      {
+        "key": "a",
+        "example": "花",
+        "share": 0.0517
+      },
+      {
+        "key": "ou",
+        "example": "走",
+        "share": 0.0489
+      },
+      {
+        "key": "ei",
+        "example": "美",
+        "share": 0.0486
+      },
+      {
+        "key": "ie",
+        "example": "夜",
+        "share": 0.0365
+      },
+      {
+        "key": "ai",
+        "example": "愛",
+        "share": 0.0333
+      },
+      {
+        "key": "er",
+        "example": "兒",
+        "share": 0.0051
+      }
+    ],
+    "accuracy": {
+      "heldOutWords": "497",
+      "syllableCount": "100.0%",
+      "lastVowel": "99.2%",
+      "allVowels": "97.8%",
+      "method": "character by character",
+      "rules": "0"
+    }
+  },
   "tl": {
     "code": "tl",
     "words": 25346,

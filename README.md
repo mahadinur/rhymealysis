@@ -6,14 +6,15 @@
 Paste in a verse and every syllable is coloured by its vowel sound, so internal rhymes, multisyllabic
 rhymes and assonance chains jump out at a glance — even when the spelling hides them
 (_night_ / _light_ / _bite_ / _sky_ / _I_ all share one colour). Works in **English, Spanish, French,
-German, Russian, Polish, Hindi, Bengali, Tamil and Filipino**.
+German, Russian, Polish, Hindi, Bengali, Tamil, Filipino and Chinese**.
 
 ## Features
 
 - **Rhymes only mode**: colour just the syllables that rhyme with something nearby (end rhymes,
   internal rhymes, multisyllabic and multi-word rhymes), instead of every vowel.
 - **Several languages**: English (US), Spanish (Spain, Mexico), French (France, Québec), German,
-  Russian, Polish, Hindi, Bengali (Bangladesh), Tamil and Filipino (Tagalog), chosen per song from the menu above the lyrics. Each has its own vowel colours and
+  Russian, Polish, Hindi, Bengali (Bangladesh), Tamil, Filipino (Tagalog) and Mandarin Chinese
+  (Simplified and Traditional), chosen per song from the menu above the lyrics. Each has its own vowel colours and
   legend.
 - **Syllable-level colouring** for every vowel sound: for English, the 15 vowels of General American
   plus `-ing` endings as their own rhyme family; nasal vowels in French, long vowels and diphthongs
@@ -167,6 +168,24 @@ the glottal stop, which Tagalog spelling leaves out (_bata_ / _bataʔ_), so it's
 kept together when splitting syllables (_la·ngit_). Diphthongs are written as a vowel and a glide
 (_bahay_ bahaj), and the respelling reads them as one sound (BAH-hy).
 
+Chinese (Mandarin, in Simplified or Traditional characters) works differently, because it has no
+spaces between words and every character is one syllable:
+
+- **Words** are found with the browser's built-in word splitter (`Intl.Segmenter`, which uses ICU's
+  dictionary), or by longest dictionary match where there isn't one. A word's reading comes from the
+  dictionary, which settles characters with several readings (_银行_ yínháng, _行走_ xíngzǒu); words
+  the dictionary lacks (_中国_) are read from the words and characters inside them.
+- **Colours** follow the rhyme groups Chinese lyricists use, the "thirteen tracks" (十三辙) plus 儿,
+  each named by its pinyin final: _a_ (花 家 他), _o_ (我 说 歌), _ie_, _i_, _u_, _ai_, _ei_, _ao_,
+  _ou_, _an_, _en_, _ang_, _eng_ and _er_. The glide after the initial is ignored, as in Chinese
+  rhyming (花 huā rhymes with 他 tā), and so are tones.
+- **Readings for single characters**: each character's usual reading is the one it has most often
+  inside longer words, with a few everyday ones pinned where the dictionary and its compounds both
+  favour a rarer reading (还 hái, 都 dōu, 给 gěi). Characters that only appear inside longer words
+  get their reading from those. There's no letter-to-sound model: everything is read from the
+  dictionary, character by character if need be.
+- **The hover bar** shows pinyin with tone marks (说话 shuōhuà) instead of an English respelling.
+
 ipa-dict covers about 30 languages. Adding another is mostly a matter of adding its entry to
 `src/lib/languages.ts` and rebuilding; languages written without spaces (Chinese, Japanese) or
 without vowels (Arabic, Persian) would also need word segmentation or other extra work.
@@ -211,6 +230,11 @@ Measured on about 2,500 words per language held out of training:
 | Bengali          |   6,513 |                81.7% |            89.7% |             72.2% |
 | Tamil            |  10,095 |                95.1% |            98.9% |             95.1% |
 | Filipino         |  25,346 |                98.7% |           100.0% |             98.5% |
+| Chinese (Simp.)  |  44,659 |               100.0% |            99.2% |             98.4% |
+| Chinese (Trad.)  |  48,083 |               100.0% |            99.2% |             97.8% |
+
+For Chinese, these measure reading a word character by character (what happens to text the
+dictionary doesn't have as a word) against the word's listed reading, by rhyme group.
 
 English is by far the hardest: its spelling is irregular and its word list is full of names.
 
@@ -265,6 +289,8 @@ scripts/
 - Words not in the dictionary get an estimated pronunciation, which is right more often than not but
   not always (hover a word to check).
 - Words with several pronunciations (_read_, _live_) always use the most common one.
+- Chinese lines often end on a particle (了, 的, 吗) with the real rhyme on the syllable before; the
+  particle is coloured like any other syllable. Cantonese isn't supported yet (it rhymes differently).
 - Rhyme detection is heuristic: it can't hear delivery, so a rhyme that only works because of how a
   line is performed (stretched vowels, accents) can be missed, and occasional coincidences get through.
 
