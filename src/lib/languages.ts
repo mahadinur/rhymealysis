@@ -345,6 +345,38 @@ export const LANGUAGES: readonly LanguageConfig[] = [
     },
     functionWords: 'நான் நீ நீங்கள் அவன் அவள் அது இது அந்த இந்த என் உன் ஒரு இல்லை தான் என்ன',
   },
+  {
+    code: 'tl',
+    name: 'Filipino (Tagalog)',
+    nativeName: 'Filipino',
+    locale: 'fil',
+    phonology: {},
+    // Most Tagalog words stress the last syllable but one, but songs rhyme on the
+    // last syllable alone: bahay / buhay / kamay.
+    marksStress: false,
+    unmarkedStress: 'final',
+    spokenStress: 'penultimate',
+    // "ng" is one sound (langit: la·ngit).
+    letterGroups: 'ng',
+    source: {
+      file: 'tgl_latn_broad.tsv',
+      format: 'wikipron',
+      replace: {
+        // The glottal stop isn't written (bata, bataʔ) and rhymes ignore it.
+        ʔ: '',
+        // A few loanwords use other symbols for the usual sounds.
+        ə: 'a',
+        ʌ: 'a',
+        y: 'i',
+        ɹ: 'ɾ',
+        ɕ: 'ʃ',
+      },
+    },
+    // love, table, love (pag-ibig), hour, rain
+    vowelExamples: { a: 'mahal', e: 'mesa', i: 'ibig', o: 'oras', u: 'ulan' },
+    functionWords:
+      'ang ng sa si ni ay at na nang mga ko mo ka ako ikaw siya kami tayo kayo sila ito iyan iyon hindi oo po ba pa din rin lang naman kung para ka',
+  },
 ];
 
 export const DEFAULT_LANGUAGE = 'en_US';

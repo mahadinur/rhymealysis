@@ -142,6 +142,24 @@ describe('Hindi, Bengali and Tamil', () => {
   });
 });
 
+describe('Filipino (Tagalog)', () => {
+  const tagalog = testLexicon('tl');
+
+  it('reads words without the unwritten glottal stop, glides as consonants', () => {
+    expect(tagalog.lookup('bata')?.ipa).toBe('bata');
+    expect(tagalog.lookup('buhay')?.ipa).toBe('buhaj');
+    expect(tagalog.lookup('mga')?.ipa).toBe('maŋa');
+  });
+
+  it('estimates words that are not listed', () => {
+    expect(tagalog.estimate('aking')?.ipa).toBe('akiŋ');
+  });
+
+  it('keeps "ng" together when splitting syllables', () => {
+    expect(tagalog.splitSpelling('langit', tagalog.lookup('langit')!)).toEqual(['la', 'ngit']);
+  });
+});
+
 describe('splitting spelling', () => {
   it('uses the hand-tuned rules for English, and the general splitter when they give up', () => {
     expect(split('en_US', 'accommodated')).toEqual(['ac', 'com', 'mo', 'da', 'ted']);
@@ -170,6 +188,7 @@ describe('bundled language data', () => {
       'hi',
       'bn',
       'ta',
+      'tl',
     ]);
     for (const { code } of AVAILABLE_LANGUAGES) {
       // The Wiktionary-only lists (Bengali) are much smaller than ipa-dict's.

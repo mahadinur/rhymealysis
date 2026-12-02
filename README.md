@@ -6,14 +6,14 @@
 Paste in a verse and every syllable is coloured by its vowel sound, so internal rhymes, multisyllabic
 rhymes and assonance chains jump out at a glance — even when the spelling hides them
 (_night_ / _light_ / _bite_ / _sky_ / _I_ all share one colour). Works in **English, Spanish, French,
-German, Russian, Polish, Hindi, Bengali and Tamil**.
+German, Russian, Polish, Hindi, Bengali, Tamil and Filipino**.
 
 ## Features
 
 - **Rhymes only mode**: colour just the syllables that rhyme with something nearby (end rhymes,
   internal rhymes, multisyllabic and multi-word rhymes), instead of every vowel.
 - **Several languages**: English (US), Spanish (Spain, Mexico), French (France, Québec), German,
-  Russian, Polish, Hindi, Bengali (Bangladesh) and Tamil, chosen per song from the menu above the lyrics. Each has its own vowel colours and
+  Russian, Polish, Hindi, Bengali (Bangladesh), Tamil and Filipino (Tagalog), chosen per song from the menu above the lyrics. Each has its own vowel colours and
   legend.
 - **Syllable-level colouring** for every vowel sound: for English, the 15 vowels of General American
   plus `-ing` endings as their own rhyme family; nasal vowels in French, long vowels and diphthongs
@@ -134,7 +134,7 @@ lyrics ─▶ tokenise ─▶ look up pronunciation ─▶ extract vowel nuclei 
 ### Languages and their data
 
 The word lists come from [ipa-dict](https://github.com/open-dict-data/ipa-dict), and Russian's,
-Polish's, Hindi's, Bengali's and Tamil's from [WikiPron](https://github.com/CUNY-CL/wikipron)
+Polish's, Hindi's, Bengali's, Tamil's and Filipino's from [WikiPron](https://github.com/CUNY-CL/wikipron)
 (`rus_cyrl_narrow.tsv`, `pol_latn_broad.tsv`, `hin_deva_broad.tsv`, the Dhaka pronunciation
 `ben_beng_dhaka_broad.tsv`, and `tam_taml_broad.tsv`). The build script
 turns them into compressed files in `public/lang` (loaded only when a song uses that language), trains
@@ -161,6 +161,11 @@ consonants and join consonants into clusters with a virama (्, ্, ்), so s
 sign or after a virama (_ज़िं·द·गी_, _तु·म्हा·रा_). Bengali's list marks glides as non-syllabic vowels
 (_ভাই_ bʱai̯); they're read as the consonants y and w, and its vowels' length marks are dropped.
 Bengali's list is small (6,500 words), so its words are estimated from their spelling more often.
+
+Filipino (Tagalog) also rhymes on the last syllable (_bahay_ / _buhay_ / _kamay_). Its list writes
+the glottal stop, which Tagalog spelling leaves out (_bata_ / _bataʔ_), so it's dropped, and "ng" is
+kept together when splitting syllables (_la·ngit_). Diphthongs are written as a vowel and a glide
+(_bahay_ bahaj), and the respelling reads them as one sound (BAH-hy).
 
 ipa-dict covers about 30 languages. Adding another is mostly a matter of adding its entry to
 `src/lib/languages.ts` and rebuilding; languages written without spaces (Chinese, Japanese) or
@@ -205,6 +210,7 @@ Measured on about 2,500 words per language held out of training:
 | Hindi            |  30,379 |                91.4% |            99.2% |             90.6% |
 | Bengali          |   6,513 |                81.7% |            89.7% |             72.2% |
 | Tamil            |  10,095 |                95.1% |            98.9% |             95.1% |
+| Filipino         |  25,346 |                98.7% |           100.0% |             98.5% |
 
 English is by far the hardest: its spelling is irregular and its word list is full of names.
 
@@ -265,7 +271,7 @@ scripts/
 ## Credits
 
 Pronunciation data from [ipa-dict](https://github.com/open-dict-data/ipa-dict) by dohliam and
-contributors, MIT licensed (see `public/lang/LICENSE-ipa-dict.txt`). Russian, Polish, Hindi, Bengali and Tamil pronunciations from
+contributors, MIT licensed (see `public/lang/LICENSE-ipa-dict.txt`). Russian, Polish, Hindi, Bengali, Tamil and Filipino (Tagalog) pronunciations from
 [WikiPron](https://github.com/CUNY-CL/wikipron) (Lee et al., 2020), drawn from
 [Wiktionary](https://en.wiktionary.org/) and licensed
 [CC BY-SA](https://creativecommons.org/licenses/by-sa/4.0/) (see `public/lang/LICENSE-wikipron.txt`). The US English list is an IPA

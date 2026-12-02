@@ -101,6 +101,11 @@ const DIPHTHONGS: Record<string, string> = {
   ɪə: 'eer', ʊə: 'oor', ɛə: 'air', ɨɪ: 'ih', ui: 'wee', uɪ: 'wee', iu: 'yoo', ɪʊ: 'yoo',
 };
 
+/** The vowel each glide consonant stands for, when it follows a vowel. */
+const GLIDES: Record<string, string> = { j: 'ɪ', w: 'ʊ' };
+/** Vowel + glide pairs that sound like an English diphthong ("ay", "aw", "oy"). */
+const GLIDE_DIPHTHONGS = new Set(['aɪ', 'ɑɪ', 'ɐɪ', 'aʊ', 'ɑʊ', 'ɐʊ', 'oɪ', 'ɔɪ', 'eɪ', 'ɛɪ']);
+
 /**
  * Which syllable is said loudest: the one the word list marks, or else the one
  * the language's rule picks. -1 for languages with no clear stressed syllable.
@@ -328,8 +333,17 @@ export function respell(ipa: string, language: RespellingLanguage): string {
       // "orange" → OR-uhnj: the "r" moves into the stressed syllable.
       else if (beforeR && next) next.onset = next.onset.slice(1);
 
-      const vowel = spellVowel(syllable.vowel, {
-        closed: syllable.coda.length > 0,
+      // A vowel and a following "y" or "w" sound make a diphthong: Tagalog "bahay" → BAH-hy,
+      // "ikaw" → EE-kow, Spanish "hay" → EYE.
+      let vowelUnit = syllable.vowel;
+      const glide = coda[0] && GLIDES[coda[0].core];
+      if (!beforeR && glide && GLIDE_DIPHTHONGS.has(vowelUnit.key + glide)) {
+        vowelUnit = { ...vowelUnit, key: vowelUnit.key + glide };
+        coda = coda.slice(1);
+      }
+
+      const vowel = spellVowel(vowelUnit, {
+        closed: coda.length > 0,
         onset,
         english,
         beforeR: Boolean(beforeR),

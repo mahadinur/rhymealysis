@@ -1,8 +1,9 @@
-The Russian, Polish, Hindi, Bengali and Tamil pronunciation data in
-ru.dict.txt.gz, pl.dict.txt.gz, hi.dict.txt.gz, bn.dict.txt.gz and ta.dict.txt.gz
+The Russian, Polish, Hindi, Bengali, Tamil and Tagalog pronunciation data in
+ru.dict.txt.gz, pl.dict.txt.gz, hi.dict.txt.gz, bn.dict.txt.gz, ta.dict.txt.gz
+and tl.dict.txt.gz
 (and the models in the matching *.g2p.txt.gz files trained from them) is derived
 from WikiPron's rus_cyrl_narrow.tsv, pol_latn_broad.tsv, hin_deva_broad.tsv,
-ben_beng_dhaka_broad.tsv and tam_taml_broad.tsv:
+ben_beng_dhaka_broad.tsv, tam_taml_broad.tsv and tgl_latn_broad.tsv:
 
   https://github.com/CUNY-CL/wikipron
 
@@ -18,4 +19,6 @@ Changes made: for Russian, stress marks were added (inferred from vowel
 reduction); for Polish, rare symbols were replaced by their usual equivalents;
 for Bengali, glides were written as consonants and vowel length marks dropped;
 for Tamil, a few vowels written with unusual symbols were given the usual ones;
+for Tagalog, the glottal stop (not written in Tagalog spelling) was dropped and
+a few loanword sounds were given their usual equivalents;
 for all, one transcription was chosen per word, and the lists were reformatted.

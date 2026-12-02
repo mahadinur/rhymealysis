@@ -154,6 +154,22 @@ describe('findRhymes in other languages', () => {
     expect(rhymingWords('মনের কথা বলি\nচলো একসাথে চলি', 'bn')).toEqual(['বলি:.x', 'চলি']);
   });
 
+  it('Filipino: rhymes on the last syllable, extended back across words', () => {
+    expect(rhymingWords('ikaw ang aking mahal\nsa puso ko ay dasal', 'tl')).toEqual([
+      'mahal',
+      'dasal',
+    ]);
+    // a-a-u-a: "(i)ba sa buhay" / "lang ang tunay"
+    expect(rhymingWords('walang iba sa buhay\nikaw lang ang tunay', 'tl')).toEqual([
+      'iba:.x',
+      'sa',
+      'buhay',
+      'lang',
+      'ang',
+      'tunay',
+    ]);
+  });
+
   it('Polish: rhymes from the next-to-last syllable', () => {
     expect(rhymingWords('Kocham cię nad życie\nmówię to skrycie', 'pl')).toEqual([
       'życie',

@@ -32,6 +32,14 @@ describe('respell', () => {
     expect(say('hi', 'moːɦəbbət̪')).toBe('moh-huhb-buht');
   });
 
+  it('reads a vowel and a following y or w sound as a diphthong', () => {
+    expect(say('tl', 'buhaj')).toBe('BOO-hy');
+    expect(say('tl', 'ikaw')).toBe('EE-kow');
+    expect(say('es_ES', 'aj')).toBe('EYE');
+    expect(say('ru', 'mˈoj')).toBe('MOY');
+    expect(say('es_ES', 'muj')).toBe('MOOY');
+  });
+
   it('handles nasal vowels, soft consonants and long consonants', () => {
     expect(say('fr_FR', 'ɑ̃fɑ̃')).toBe('ahn-FAHN');
     expect(say('ru', 'nʲˈet')).toBe('NYET');

@@ -948,5 +948,45 @@
       "trainedOn": "9910",
       "rules": "4373"
     }
+  },
+  "tl": {
+    "code": "tl",
+    "words": 25346,
+    "vowels": [
+      {
+        "key": "a",
+        "example": "mahal",
+        "share": 0.4674
+      },
+      {
+        "key": "i",
+        "example": "ibig",
+        "share": 0.1981
+      },
+      {
+        "key": "o",
+        "example": "oras",
+        "share": 0.1482
+      },
+      {
+        "key": "u",
+        "example": "ulan",
+        "share": 0.0941
+      },
+      {
+        "key": "e",
+        "example": "mesa",
+        "share": 0.0922
+      }
+    ],
+    "accuracy": {
+      "heldOutWords": "458",
+      "syllableCount": "98.7%",
+      "lastVowel": "100.0%",
+      "allVowels": "98.5%",
+      "phonemeErrorRate": "0.7%",
+      "trainedOn": "24888",
+      "rules": "1282"
+    }
   }
 }

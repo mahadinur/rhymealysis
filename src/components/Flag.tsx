@@ -118,6 +118,25 @@ const TAMIL = (
   </>
 );
 
+/** Philippines: blue over red, a white triangle at the hoist with the sun and three stars. */
+const PHILIPPINES = (
+  <>
+    <rect width={30} height={10} fill="#0038a8" />
+    <rect y={10} width={30} height={10} fill="#ce1126" />
+    <path d="M0 0L17.3 10L0 20Z" fill="#fff" />
+    <circle cx={5.8} cy={10} r={2.1} fill="#fcd116" />
+    <g fill="#fcd116">
+      {[
+        [1.7, 3],
+        [1.7, 17],
+        [13.6, 10],
+      ].map(([x, y]) => (
+        <circle key={`${x}-${y}`} cx={x} cy={y} r={0.75} />
+      ))}
+    </g>
+  </>
+);
+
 const FLAGS: Record<string, ReactNode> = {
   en_US: UNITED_STATES,
   de: bands(['#000', '#dd0000', '#ffce00']),
@@ -135,6 +154,7 @@ const FLAGS: Record<string, ReactNode> = {
   hi: INDIA,
   bn: BANGLADESH,
   ta: TAMIL,
+  tl: PHILIPPINES,
 };
 
 /** The flag that stands for a language, as a small decorative image. */
