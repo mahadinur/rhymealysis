@@ -77,6 +77,20 @@ describe('findRhymes', () => {
     ).toEqual(['grind', 'night', 'tight', 'sight']);
   });
 
+  it('finds internal rhymes close together on one line', () => {
+    // æ then k / sh / k: hard consonants after the same vowel, a few syllables apart
+    expect(rhymingWords("I'm back with the cash and the stack")).toEqual(['back', 'cash', 'stack']);
+    // A shared vowel with unlike consonants after it is not enough: k vs ng.
+    expect(rhymingWords('we walked along the river')).toEqual([]);
+  });
+
+  it("rhymes from a word's main stress as well as its last one", () => {
+    // The word list gives "petty" a light stress on "ty" (ˈpɛˌti); it still rhymes with "ready".
+    expect(rhymingWords('she said she is ready\nthe city getting petty')).toContain('petty');
+    // ...and "elevator" still rhymes on its last stress, with "later".
+    expect(rhymingWords('ride the elevator\nsee you later')).toEqual(['elevator:..xx', 'later']);
+  });
+
   it('rhymes "love" and "above", whose stressed vowel the word list writes as ə', () => {
     expect(rhymingWords('all I need is love\nsent from up above')).toEqual(['love', 'above:.x']);
   });

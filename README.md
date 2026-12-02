@@ -244,7 +244,8 @@ Estimated words take part in colouring and rhyme detection like any other word.
 
 In **Rhymes only** mode, `src/lib/rhymes.ts` decides which syllables are actually rhyming. Each word
 gets a _rhyme tail_ — its vowels from the last stressed syllable to the end (_shining_ → `aɪ ɪŋ`,
-_elevator_ → `eɪ ɝ`, _corazón_ → `o`). French word lists don't mark stress, so French rhymes start on
+_elevator_ → `eɪ ɝ`, _corazón_ → `o`) — and a second one from its main stress when that's earlier
+(_petty_ → `ɛ i`, though the word list also stresses _ty_ lightly). French word lists don't mark stress, so French rhymes start on
 the last syllable. Two different words count as a rhyme when:
 
 | Kind                    | Rule                                                                                           | Example                          |
@@ -253,6 +254,7 @@ the last syllable. Two different words count as a rhyme when:
 | Loose multisyllabic     | same stressed vowel and length, later vowels the same or both weak (ə ɪ i ʊ ɝ), within 2 lines | golden / rolling, money / summer |
 | End rhyme               | the same tail, both words ending their lines, within 3 lines                                   | low / own / home                 |
 | Near rhyme              | the same tail, same or next line, final consonants of the same kind                            | night / light / like             |
+| Close internal rhyme    | same line, ≤5 syllables apart, same vowels, broadly similar consonants after (hard or soft)    | back / cash / stack              |
 | Stressed-syllable rhyme | different lengths, same stressed vowel and kind of consonant after it, same or next line       | chasing / race                   |
 | Assonance run           | 3+ different words on the same stressed vowel within a line of each other, one ending a line   | grind / night / tight / sight    |
 
