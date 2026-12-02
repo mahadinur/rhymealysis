@@ -69,14 +69,19 @@ describe('App', () => {
       screen.getAllByText(
         (_, el) => el?.getAttribute('data-word-id') !== null && el?.textContent === text,
       )[0]!;
+    // Drag from inside "crazy" to inside "night": the highlight snaps out to whole words.
+    const textIn = (element: Element) =>
+      document.createTreeWalker(element, NodeFilter.SHOW_TEXT).nextNode() as Text;
     const range = document.createRange();
-    range.setStartBefore(word('crazy'));
-    range.setEndAfter(word('night'));
+    range.setStart(textIn(word('crazy')), 2);
+    range.setEnd(textIn(word('night')), 1);
     document.getSelection()!.removeAllRanges();
     document.getSelection()!.addRange(range);
     fireEvent(document, new Event('selectionchange'));
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Find rhymes' }));
+    const button = await screen.findByRole('button', { name: 'Find rhymes' });
+    expect(document.getSelection()!.toString()).toBe('crazy night');
+    fireEvent.click(button);
     const builder = screen.getByRole('dialog', { name: 'Rhymes for crazy night' });
     expect(
       await within(builder).findByRole('button', { name: 'light' }, { timeout: 20_000 }),

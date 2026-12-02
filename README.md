@@ -28,8 +28,8 @@ German, Russian, Polish, Hindi, Bengali and Tamil**.
   phrase's syllables can be split into words any way you like (click the breaks between them, or
   pick a split like `2 + 1`), and each word gets a column of words with the same vowels, most
   common first. Pick one from each column to build a line ("crazy night" → "lazy light"),
-  shuffle, or copy it. **Match the ending** also requires the last word to end on the same
-  consonants. Based on the author's earlier Python project, rhymer.
+  shuffle, or copy it. **Match the ending** also requires each word to end on the same
+  consonants as the syllable it replaces. Based on the author's earlier Python project, rhymer.
 - **Word inspector**: hover over a word to see its IPA transcription, each syllable's vowel, its
   stress, and which words it rhymes with.
 - **Vowel legend with focus mode**: click a sound to dim everything else and trace a single rhyme

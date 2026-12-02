@@ -146,8 +146,7 @@
   margin-bottom: 0.75rem;
 }
 
-.split,
-.more {
+.split {
   padding: 0.2rem 0.65rem;
   border: 1px solid var(--border-strong);
   border-radius: 999px;
@@ -157,8 +156,7 @@
   cursor: pointer;
 }
 
-.split:hover,
-.more:hover {
+.split:hover {
   border-color: var(--accent);
   color: var(--text);
 }
@@ -167,10 +165,6 @@
   border-color: var(--accent);
   background: rgb(76 154 255 / 0.16);
   color: var(--text);
-}
-
-.more {
-  border-style: dashed;
 }
 
 .note,

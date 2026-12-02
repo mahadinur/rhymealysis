@@ -3,6 +3,7 @@ import { testLanguage } from '../test/languages';
 import { languageConfig } from './languages';
 import {
   buildRhymeIndex,
+  soundsOf,
   cutsFromSplit,
   piecesOf,
   splitFromCuts,
@@ -13,8 +14,12 @@ import {
 } from './rhymeIndex';
 
 const english = languageConfig('en_US');
-const sounds = (...vowels: string[]): Sound[] =>
-  vowels.map((v) => ({ vowel: v.replace('ˈ', ''), stressed: v.startsWith('ˈ') }));
+/** Sounds written like "ˈaɪ:t": stress mark, vowel, and the consonants ending the syllable. */
+const sounds = (...syllables: string[]): Sound[] =>
+  syllables.map((s) => {
+    const [vowel, ending = ''] = s.replace('ˈ', '').split(':');
+    return { vowel: vowel!, stressed: s.startsWith('ˈ'), ending };
+  });
 
 describe('splits and cuts', () => {
   it('turns word breaks into word lengths and back', () => {
@@ -30,6 +35,20 @@ describe('splits and cuts', () => {
 
   it('cuts sounds into pieces', () => {
     expect(piecesOf(['a', 'b', 'c'], [2, 1])).toEqual([['a', 'b'], ['c']]);
+  });
+});
+
+describe('soundsOf', () => {
+  it('gives each syllable the consonants that end it', () => {
+    expect(soundsOf('ˈɡoʊɫdən', english)).toEqual([
+      { vowel: 'oʊ', stressed: true, ending: 'ɫ' },
+      { vowel: 'ə', stressed: false, ending: 'n' },
+    ]);
+    expect(soundsOf('ˈkɹeɪzi', english)).toEqual([
+      { vowel: 'eɪ', stressed: true, ending: '' },
+      { vowel: 'i', stressed: false, ending: '' },
+    ]);
+    expect(soundsOf('ˈnaɪt', english)).toEqual([{ vowel: 'aɪ', stressed: true, ending: 't' }]);
   });
 });
 
@@ -63,16 +82,18 @@ describe('a small word list', () => {
   });
 
   it('can require the same ending, ignoring a plural s', () => {
-    expect(wordsFor(index, sounds('ˈaɪ'), { coda: 't' })).toEqual(['light', 'night', 'lights']);
-    expect(wordsFor(index, sounds('ˈaɪ'), { coda: 'ts' })).toEqual(['light', 'night', 'lights']);
-    expect(wordsFor(index, sounds('ˈaɪ'), { coda: 'm' })).toEqual(['time']);
+    const ending = { matchEnding: true };
+    expect(wordsFor(index, sounds('ˈaɪ:t'), ending)).toEqual(['light', 'night', 'lights']);
+    expect(wordsFor(index, sounds('ˈaɪ:ts'), ending)).toEqual(['light', 'night', 'lights']);
+    expect(wordsFor(index, sounds('ˈaɪ:m'), ending)).toEqual(['time']);
+    expect(wordsFor(index, sounds('ˈeɪ', 'i'), ending)).toEqual(['baby', 'lady']);
+    expect(wordsFor(index, sounds('ˈeɪ', 'i:t'), ending)).toEqual([]);
   });
 
   it('leaves out the words being rhymed', () => {
-    expect(wordsFor(index, sounds('ˈaɪ'), { coda: 't', exclude: new Set(['night']) })).toEqual([
-      'light',
-      'lights',
-    ]);
+    expect(
+      wordsFor(index, sounds('ˈaɪ:t'), { matchEnding: true, exclude: new Set(['night']) }),
+    ).toEqual(['light', 'lights']);
   });
 
   it('puts words stressed on the same syllable first', () => {
@@ -86,16 +107,18 @@ describe('a small word list', () => {
 
   it('finds every split that real words can fill, fewest words first', () => {
     // lady night: eɪ i aɪ
-    const phrase = sounds('ˈeɪ', 'i', 'ˈaɪ');
-    expect(workableSplits(index, phrase)).toEqual([
+    expect(workableSplits(index, sounds('ˈeɪ', 'i', 'ˈaɪ:t'))).toEqual([
       [2, 1],
       [1, 1, 1],
     ]);
-    expect(workableSplits(index, phrase, { coda: 'm' })).toEqual([
+    // Matching endings holds every word to its syllable's consonants.
+    const ending = { matchEnding: true };
+    expect(workableSplits(index, sounds('ˈeɪ', 'i', 'ˈaɪ:m'), ending)).toEqual([
       [2, 1],
       [1, 1, 1],
     ]);
-    expect(workableSplits(index, phrase, { coda: 'k' })).toEqual([]);
+    expect(workableSplits(index, sounds('ˈeɪ:t', 'i', 'ˈaɪ:t'), ending)).toEqual([[2, 1]]);
+    expect(workableSplits(index, sounds('ˈeɪ', 'i', 'ˈaɪ:k'), ending)).toEqual([]);
   });
 });
 
@@ -106,14 +129,26 @@ describe('the English dictionary', () => {
   }, 30_000);
 
   it('rhymes "crazy night" like a songwriter would', () => {
-    const phrase = sounds('ˈeɪ', 'i', 'ˈaɪ');
-    const options = { coda: 't', exclude: new Set(['crazy', 'night']) };
+    const phrase = [...soundsOf('ˈkɹeɪzi', english), ...soundsOf('ˈnaɪt', english)];
+    const options = { matchEnding: true, exclude: new Set(['crazy', 'night']) };
     expect(workableSplits(index, phrase, options)).toContainEqual([2, 1]);
     const [first, last] = piecesOf(phrase, [2, 1]);
-    expect(wordsFor(index, first!)).toEqual(expect.arrayContaining(['lazy', 'hazy', 'maybe']));
+    expect(wordsFor(index, first!, options)).toEqual(
+      expect.arrayContaining(['lazy', 'hazy', 'maybe']),
+    );
     const endings = wordsFor(index, last!, options);
     expect(endings).toEqual(expect.arrayContaining(['light', 'fight', 'bright']));
     expect(endings).not.toContain('time');
     expect(endings).not.toContain('night');
+  });
+
+  it('matches the ending of every word, not just the last', () => {
+    // "gol·den hour": the first syllable ends in l, so a one-syllable word there must too.
+    const phrase = [...soundsOf('ˈɡoʊɫdən', english), ...soundsOf('ˈaʊɝ', english)];
+    const [gol] = piecesOf(phrase, [1, 3]);
+    const words = wordsFor(index, gol!, { matchEnding: true });
+    expect(words).toEqual(expect.arrayContaining(['goal', 'whole', 'roll']));
+    expect(words).not.toContain('go');
+    expect(wordsFor(index, gol!)).toContain('go');
   });
 });

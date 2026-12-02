@@ -9,8 +9,9 @@ export interface WordSelection {
 
 /**
  * The words the user has highlighted inside `container` (words are elements
- * with `data-word-id`). Updates once the mouse or finger is lifted, not while
- * dragging, so a button placed at the selection doesn't chase the pointer.
+ * with `data-word-id`), with the highlight snapped out to whole words. Updates
+ * once the mouse or finger is lifted, not while dragging, so a button placed at
+ * the selection doesn't chase the pointer.
  */
 export function useWordSelection(container: RefObject<HTMLElement | null>): WordSelection | null {
   const [selection, setSelection] = useState<WordSelection | null>(null);
@@ -26,27 +27,42 @@ export function useWordSelection(container: RefObject<HTMLElement | null>): Word
         setSelection(null);
         return;
       }
-      const range = current.getRangeAt(0);
+      let range = current.getRangeAt(0);
       if (!root.contains(range.commonAncestorContainer)) {
         setSelection(null);
         return;
       }
-      const ids = Array.from(root.querySelectorAll<HTMLElement>('[data-word-id]'))
-        .filter((element) => range.intersectsNode(element))
-        .map((element) => Number(element.dataset.wordId));
-      if (ids.length === 0) {
+      const words = Array.from(root.querySelectorAll<HTMLElement>('[data-word-id]')).filter(
+        (element) => range.intersectsNode(element),
+      );
+      const first = words[0];
+      const last = words.at(-1);
+      if (!first || !last) {
         setSelection(null);
         return;
+      }
+      const ids = words.map((element) => Number(element.dataset.wordId));
+
+      // Snap to whole words: "qu|ick bro|wn" becomes "quick brown".
+      const end = last.childNodes.length;
+      const snapped =
+        range.startContainer === first &&
+        range.startOffset === 0 &&
+        range.endContainer === last &&
+        range.endOffset === end;
+      if (!snapped) {
+        current.setBaseAndExtent(first, 0, last, end);
+        range = current.getRangeAt(0);
       }
 
       // jsdom has no layout, so positions there are all zero.
       const rects = typeof range.getClientRects === 'function' ? range.getClientRects() : [];
-      const end = rects[rects.length - 1];
+      const lastRect = rects[rects.length - 1];
       const box = root.getBoundingClientRect();
-      const anchor = end
+      const anchor = lastRect
         ? {
-            top: end.bottom - box.top + root.scrollTop,
-            left: end.right - box.left + root.scrollLeft,
+            top: lastRect.bottom - box.top + root.scrollTop,
+            left: lastRect.right - box.left + root.scrollLeft,
           }
         : { top: 0, left: 0 };
       setSelection((previous) =>

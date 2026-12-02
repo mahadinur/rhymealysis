@@ -120,6 +120,21 @@ describe('RhymeBuilder', () => {
     expect(onClose).toHaveBeenCalledTimes(3);
   });
 
+  it('offers at most 10 ways to split a long phrase', () => {
+    open('wonderful afternoon');
+    const splits = within(screen.getByRole('group', { name: 'Ways to split into words' }));
+    expect(splits.getAllByRole('button')).toHaveLength(10);
+    expect(screen.queryByText(/more/)).toBeNull();
+  });
+
+  it('matches the ending of every word', () => {
+    open('golden hour');
+    fireEvent.click(screen.getByRole('button', { name: 'Word break between gol and den' }));
+    const gol = within(column('gol'));
+    expect(gol.getByRole('button', { name: 'whole' })).toBeInTheDocument();
+    expect(gol.queryByRole('button', { name: 'go' })).not.toBeInTheDocument();
+  });
+
   it('waits for the word index', () => {
     open('crazy night', { index: null });
     expect(screen.getByText('Gathering words…')).toBeInTheDocument();

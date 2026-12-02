@@ -17,6 +17,11 @@ import { rhymeCoda } from './rhymes';
 export interface Sound {
   vowel: string;
   stressed: boolean;
+  /**
+   * The consonants that end this syllable: the word's last consonants for its
+   * last syllable, otherwise those before the next syllable starts ("gol·den" → "l").
+   */
+  ending?: string;
 }
 
 interface Entry {
@@ -52,6 +57,28 @@ export function stressOf(
     nuclei.map((n) => n.stress === 'primary'),
     Array.from(coda).at(-1),
   );
+}
+
+/** A word's syllables as the rhyme finder sees them: vowel, stress and ending consonants. */
+export function soundsOf(ipa: string, language: LanguageConfig): Sound[] {
+  const { items, nuclei, nucleusItems, coda } = parseIpa(ipa, language.phonology);
+  const stress = stressOf(language, nuclei, coda);
+  return nuclei.map((nucleus, n) => {
+    let ending = coda;
+    if (n < nuclei.length - 1) {
+      // Consonants between this vowel and the next: the last one starts the next
+      // syllable, the rest end this one ("gol·den", "cra·zy").
+      const between = items
+        .slice(nucleusItems[n]!.at(-1)! + 1, nucleusItems[n + 1]![0])
+        .flatMap((item) =>
+          item.type === 'phone' && item.phone.kind === 'consonant' && !item.phone.syllabic
+            ? [item.phone.base]
+            : [],
+        );
+      ending = between.slice(0, -1).join('');
+    }
+    return { vowel: nucleus.vowel, stressed: n === stress, ending };
+  });
 }
 
 const vowelKey = (sounds: readonly Sound[]) => sounds.map((s) => s.vowel).join(' ');
@@ -112,8 +139,8 @@ export function rhymeIndexFor(
 }
 
 export interface MatchOptions {
-  /** The final consonants the last word must end on, or undefined to match vowels only. */
-  coda?: string;
+  /** Each word must also end on the same consonants as the syllable it replaces. */
+  matchEnding?: boolean;
   /** Words to leave out: the ones being rhymed. */
   exclude?: ReadonlySet<string>;
 }
@@ -122,10 +149,10 @@ export interface MatchOptions {
 export function wordsFor(
   index: RhymeIndex,
   sounds: readonly Sound[],
-  { coda, exclude }: MatchOptions = {},
+  { matchEnding, exclude }: MatchOptions = {},
 ): string[] {
   const entries = index.byVowels.get(vowelKey(sounds)) ?? [];
-  const wanted = coda === undefined ? undefined : rhymeCoda(coda);
+  const wanted = matchEnding ? rhymeCoda(sounds.at(-1)?.ending ?? '') : undefined;
   const stress = sounds.findIndex((s) => s.stressed);
 
   const matches = entries.filter(
@@ -182,12 +209,10 @@ export function workableSplits(
   // Whether any word fits sounds[start, end), remembered because pieces repeat across splits.
   const fits = new Map<string, boolean>();
   const canFill = (start: number, end: number) => {
-    const isLast = end === n;
     const key = `${start}:${end}`;
     let ok = fits.get(key);
     if (ok === undefined) {
-      const piece = sounds.slice(start, end);
-      ok = wordsFor(index, piece, isLast ? options : { exclude: options.exclude }).length > 0;
+      ok = wordsFor(index, sounds.slice(start, end), options).length > 0;
       fits.set(key, ok);
     }
     return ok;

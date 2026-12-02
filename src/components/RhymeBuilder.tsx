@@ -6,8 +6,8 @@ import {
   MAX_SOUNDS,
   cutsFromSplit,
   piecesOf,
+  soundsOf,
   splitFromCuts,
-  stressOf,
   wordsFor,
   workableSplits,
   type RhymeIndex,
@@ -21,8 +21,8 @@ import styles from './RhymeBuilder.module.css';
 const SHOWN = 150;
 /** Shuffle picks from this many of the most common words in each column. */
 const SHUFFLE_FROM = 25;
-/** Split shortcuts shown before "more". */
-const SHORTCUTS = 6;
+/** The most split shortcuts shown; past this there are too many to read. */
+const SHORTCUTS = 10;
 const COPY_FEEDBACK_MS = 1500;
 
 interface RhymeBuilderProps {
@@ -48,13 +48,12 @@ interface Syllable extends Sound {
 /** The syllables of the selection, with their spelling where it's known. */
 function syllablesOf(words: readonly WordToken[], language: LanguageConfig): Syllable[] {
   return words.flatMap((word) => {
-    const nuclei = word.pronunciation?.nuclei ?? [];
-    const stress = stressOf(language, nuclei, word.pronunciation?.coda ?? '');
+    if (!word.pronunciation) return [];
+    const sounds = soundsOf(word.pronunciation.ipa, language);
     const spelled = word.approximate ? [] : word.segments.filter((s) => s.vowel);
-    return nuclei.map((n, i) => ({
-      vowel: n.vowel,
-      stressed: i === stress,
-      text: spelled.length === nuclei.length ? spelled[i]!.text : n.vowel,
+    return sounds.map((sound, i) => ({
+      ...sound,
+      text: spelled.length === sounds.length ? spelled[i]!.text : sound.vowel,
     }));
   });
 }
@@ -95,14 +94,13 @@ export function RhymeBuilder({
     cutsFromSplit(spoken.map((w) => w.pronunciation!.nuclei.length)),
   );
   const [picks, setPicks] = useState<Record<number, string>>({});
-  const [showAllSplits, setShowAllSplits] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const split = useMemo(() => splitFromCuts(cuts), [cuts]);
   const pieces = useMemo(() => piecesOf(syllables, split), [syllables, split]);
   const options = useMemo(
     () => ({
-      coda: matchEnding ? spoken.at(-1)?.pronunciation?.coda : undefined,
+      matchEnding,
       exclude: new Set(spoken.map((w) => wordKey(w.text, language.locale))),
     }),
     [matchEnding, spoken, language.locale],
@@ -120,15 +118,10 @@ export function RhymeBuilder({
   const columns = useMemo(
     () =>
       index
-        ? pieces.map((piece, i) =>
+        ? pieces.map((piece) =>
             // "a", "the", "we" are common but make dull rhymes, so they go to the bottom.
-            stableSort(
-              wordsFor(
-                index,
-                piece,
-                i === pieces.length - 1 ? options : { exclude: options.exclude },
-              ),
-              (word) => (functionWords.has(word) ? 1 : 0),
+            stableSort(wordsFor(index, piece, options), (word) =>
+              functionWords.has(word) ? 1 : 0,
             ),
           )
         : [],
@@ -183,9 +176,10 @@ export function RhymeBuilder({
   };
 
   const current = splits.find((s) => sameSplit(s, split));
-  const firstFew = showAllSplits ? splits : splits.slice(0, SHORTCUTS);
-  // Keep the chosen split visible even when it's not among the first few.
-  const shortcuts = current && !firstFew.includes(current) ? [...firstFew, current] : firstFew;
+  const firstFew = splits.slice(0, SHORTCUTS);
+  // Keep the chosen split visible even when it's not among the first few, in place of the last.
+  const shortcuts =
+    current && !firstFew.includes(current) ? [...firstFew.slice(0, -1), current] : firstFew;
 
   let body;
   if (syllables.length === 0) {
@@ -243,11 +237,6 @@ export function RhymeBuilder({
                 {splitLabel(s)}
               </button>
             ))}
-            {!showAllSplits && splits.length > SHORTCUTS && (
-              <button type="button" className={styles.more} onClick={() => setShowAllSplits(true)}>
-                {splits.length - SHORTCUTS} more
-              </button>
-            )}
             {splits.length === 0 && (
               <span className={styles.note}>No mix of real words fits these sounds.</span>
             )}
