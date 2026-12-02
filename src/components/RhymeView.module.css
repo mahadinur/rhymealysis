@@ -67,6 +67,11 @@
   border-radius: 0.12em;
 }
 
+/* A light highlight, so a selection keeps its colours (for "Find rhymes"). */
+.view ::selection {
+  background: rgb(76 154 255 / 0.3);
+}
+
 .view [data-vowel] {
   transition: opacity 120ms ease;
 }

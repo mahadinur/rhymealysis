@@ -1,6 +1,7 @@
 import {
   useCallback,
   useDeferredValue,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -12,20 +13,23 @@ import { HighlightModeToggle, type HighlightMode } from './components/HighlightM
 import { LyricsEditor } from './components/LyricsEditor';
 import { Notice, type NoticeMessage } from './components/Notice';
 import { PaneResizer } from './components/PaneResizer';
+import { RhymeBuilder } from './components/RhymeBuilder';
 import { RhymeView } from './components/RhymeView';
 import { SearchBar } from './components/SearchBar';
 import { SongTabs } from './components/SongTabs';
 import { VowelLegend } from './components/VowelLegend';
 import { WordInspector } from './components/WordInspector';
 import { usePersistentState } from './hooks/usePersistentState';
-import { useLanguageData } from './hooks/useLanguageData';
+import { loadWordRanks, useLanguageData } from './hooks/useLanguageData';
 import { useSharedLink } from './hooks/useSharedLink';
+import { useWordSelection } from './hooks/useWordSelection';
 import { newSongId, useSongs } from './hooks/useSongs';
 import { analyzeText, type WordToken } from './lib/analyze';
 import { DEFAULT_EDITOR_PERCENT, clampEditorPercent } from './lib/layout';
 import { languageVowels } from './lib/languageCatalog';
 import { languageConfig } from './lib/languages';
 import { createLexicon } from './lib/lexicon';
+import { rhymeIndexFor, type RhymeIndex } from './lib/rhymeIndex';
 import { findRhymes, rhymeOptionsFor } from './lib/rhymes';
 import { createShare, fetchShare, shareUrl } from './lib/shareApi';
 import type { SearchResult } from './lib/search';
@@ -34,6 +38,15 @@ import { shareSnapshot, songTitle } from './lib/songs';
 
 const MODE_STORAGE_KEY = 'highlightMode';
 const EDITOR_WIDTH_STORAGE_KEY = 'editorWidth';
+const MATCH_ENDING_STORAGE_KEY = 'rhymeMatchEnding';
+
+/** An open rhyme builder: the words it was opened on, and where. */
+interface BuilderState {
+  songId: string;
+  language: string;
+  words: WordToken[];
+  anchor: { top: number; left: number };
+}
 
 export default function App() {
   const [{ songs, activeId }, dispatch] = useSongs();
@@ -126,6 +139,38 @@ export default function App() {
   }, [hoveredId, rhymes, wordsById]);
 
   const handleHoverWord = useCallback((id: number | null) => setHoveredId(id), []);
+
+  // Rhyme builder: select words in the coloured lyrics, then "Find rhymes".
+  const scroll = useRef<HTMLDivElement>(null);
+  const selection = useWordSelection(scroll);
+  const [builder, setBuilder] = useState<BuilderState | null>(null);
+  const [storedMatchEnding, setMatchEnding] = usePersistentState(MATCH_ENDING_STORAGE_KEY, 'true');
+  const [rhymeIndex, setRhymeIndex] = useState<{ source: object; index: RhymeIndex } | null>(null);
+  const closeBuilder = useCallback(() => setBuilder(null), []);
+  const openBuilder = useCallback(
+    (ids: readonly number[], anchor: BuilderState['anchor']) => {
+      const words = ids.map((id) => wordsById.get(id)).filter((w): w is WordToken => !!w);
+      setBuilder({ songId: activeSong.id, language, words, anchor });
+    },
+    [wordsById, activeSong.id, language],
+  );
+
+  // Start filing the dictionary's words as soon as something is selected, so they're ready sooner.
+  const wantsIndex = selection !== null || builder !== null;
+  useEffect(() => {
+    if (!wantsIndex || !languageData) return;
+    let cancelled = false;
+    void rhymeIndexFor(languageData.words, languageData.config, () =>
+      loadWordRanks(languageData.config.code),
+    ).then((index) => !cancelled && setRhymeIndex({ source: languageData.words, index }));
+    return () => {
+      cancelled = true;
+    };
+  }, [wantsIndex, languageData]);
+  const readyIndex =
+    languageData && rhymeIndex?.source === languageData.words ? rhymeIndex.index : null;
+  const openBuilderHere =
+    builder && builder.songId === activeSong.id && builder.language === language ? builder : null;
 
   const selectSong = (id: string) => {
     setHoveredId(null);
@@ -230,7 +275,7 @@ export default function App() {
             palette={palette}
             language={languageConfig(language)}
           />
-          <div className={styles.scroll} lang={languageConfig(language).locale}>
+          <div ref={scroll} className={styles.scroll} lang={languageConfig(language).locale}>
             {languageState.status === 'loading' && (
               <p className={styles.status}>Loading {languageConfig(language).name}…</p>
             )}
@@ -249,6 +294,35 @@ export default function App() {
                 focusedVowel={focusedVowel}
                 rhymes={mode === 'rhymes' ? rhymes : null}
                 onHoverWord={handleHoverWord}
+              />
+            )}
+            {lexicon && selection && !openBuilderHere && (
+              <button
+                type="button"
+                className={styles.findRhymes}
+                style={
+                  {
+                    '--x': `${selection.anchor.left}px`,
+                    '--y': `${selection.anchor.top}px`,
+                  } as CSSProperties
+                }
+                data-keeps-selection
+                onClick={() => openBuilder(selection.ids, selection.anchor)}
+              >
+                Find rhymes
+              </button>
+            )}
+            {lexicon && openBuilderHere && (
+              <RhymeBuilder
+                key={openBuilderHere.words.map((w) => w.id).join()}
+                words={openBuilderHere.words}
+                index={readyIndex}
+                palette={palette}
+                language={languageConfig(language)}
+                matchEnding={storedMatchEnding === 'true'}
+                onMatchEndingChange={(value) => setMatchEnding(String(value))}
+                onClose={closeBuilder}
+                position={openBuilderHere.anchor}
               />
             )}
           </div>

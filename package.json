@@ -18,7 +18,8 @@
     "typecheck": "tsc -b",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "build:languages": "node scripts/build-languages.ts"
+    "build:languages": "node scripts/build-languages.ts",
+    "build:ranks": "node scripts/build-word-ranks.ts"
   },
   "dependencies": {
     "@upstash/ratelimit": "^2.2.3",

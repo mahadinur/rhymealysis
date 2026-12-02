@@ -1,0 +1,16 @@
+The word rankings in *.rank.txt.gz are derived from Hermit Dave's FrequencyWords
+word lists (content/2018/<language>/<language>_50k.txt, or _full.txt for Hindi
+and Tamil):
+
+  https://github.com/hermitdave/FrequencyWords
+
+which count words in subtitles from OpenSubtitles
+(http://opus.nlpl.eu/OpenSubtitles2018.php). FrequencyWords' code is MIT
+licensed; its word lists are available under the Creative Commons
+Attribution-ShareAlike 4.0 License
+(https://creativecommons.org/licenses/by-sa/4.0/).
+
+Changes made: the counts were dropped, words were lowercased, only words in this
+project's pronunciation dictionaries were kept, and each list was cut to its
+25,000 most common words. The ranked lists in this folder are shared under the
+same license.

@@ -91,7 +91,7 @@ const normalize = (text: string, locale?: string) =>
   lowercase(text, locale).replace(/^'+|'+$/g, '');
 
 /** A word's final consonants, ignoring a final s/z so plurals still match ("lights" / "night"). */
-const rhymeCoda = (coda: string) => (coda.length > 1 ? coda.replace(/[sz]$/, '') : coda);
+export const rhymeCoda = (coda: string) => (coda.length > 1 ? coda.replace(/[sz]$/, '') : coda);
 
 function collect(lines: readonly AnalyzedLine[], options: RhymeOptions) {
   const functionWords = options.functionWords ?? new Set<string>();

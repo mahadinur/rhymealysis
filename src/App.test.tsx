@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 import { SETTLE_MS } from './components/SongTabs';
@@ -56,6 +56,40 @@ describe('App', () => {
     expect(screen.queryByText('milk', { selector: '[data-vowel]' })).toBeNull();
     expect(localStorage.getItem('highlightMode')).toBe('rhymes');
   });
+
+  it('finds rhymes for highlighted words', async () => {
+    render(<App />);
+    fireEvent.change(screen.getByLabelText('Lyrics'), {
+      target: { value: 'chasing a crazy night again' },
+    });
+    await screen.findByText('night', { selector: '[data-vowel]' }, { timeout: 10_000 });
+
+    // Highlight "crazy night" in the coloured lyrics.
+    const word = (text: string) =>
+      screen.getAllByText(
+        (_, el) => el?.getAttribute('data-word-id') !== null && el?.textContent === text,
+      )[0]!;
+    const range = document.createRange();
+    range.setStartBefore(word('crazy'));
+    range.setEndAfter(word('night'));
+    document.getSelection()!.removeAllRanges();
+    document.getSelection()!.addRange(range);
+    fireEvent(document, new Event('selectionchange'));
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Find rhymes' }));
+    const builder = screen.getByRole('dialog', { name: 'Rhymes for crazy night' });
+    expect(
+      await within(builder).findByRole('button', { name: 'light' }, { timeout: 20_000 }),
+    ).toBeInTheDocument();
+    expect(within(builder).getByRole('button', { name: '2 + 1' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(localStorage.getItem('rhymeMatchEnding')).toBe('true');
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+  }, 30_000);
 
   it('shows what a hovered word rhymes with', async () => {
     render(<App />);

@@ -101,10 +101,13 @@ const DIPHTHONGS: Record<string, string> = {
   ɪə: 'eer', ʊə: 'oor', ɛə: 'air', ɨɪ: 'ih', ui: 'wee', uɪ: 'wee', iu: 'yoo', ɪʊ: 'yoo',
 };
 
-/** How the language actually stresses words, when its word list doesn't say. */
-function stressedIndex(
-  language: RespellingLanguage,
-  stresses: boolean[],
+/**
+ * Which syllable is said loudest: the one the word list marks, or else the one
+ * the language's rule picks. -1 for languages with no clear stressed syllable.
+ */
+export function stressedIndex(
+  language: Pick<LanguageConfig, 'marksStress' | 'unmarkedStress' | 'spokenStress'>,
+  stresses: readonly boolean[],
   finalSound: string | undefined,
 ): number {
   const marked = stresses.indexOf(true);

@@ -24,6 +24,12 @@ German, Russian, Polish, Hindi, Bengali and Tamil**.
   letter-to-sound model trained on each language's dictionary (shown with a dotted underline).
 - **Lyric-friendly spelling handling**: any capitalisation, curly apostrophes, quoted words,
   hyphenated words, dropped g's (`rollin'`, `nothin`) and French elision (`l'amour`).
+- **Rhyme builder**: highlight a few words in the coloured lyrics and click **Find rhymes**. The
+  phrase's syllables can be split into words any way you like (click the breaks between them, or
+  pick a split like `2 + 1`), and each word gets a column of words with the same vowels, most
+  common first. Pick one from each column to build a line ("crazy night" → "lazy light"),
+  shuffle, or copy it. **Match the ending** also requires the last word to end on the same
+  consonants. Based on the author's earlier Python project, rhymer.
 - **Word inspector**: hover over a word to see its IPA transcription, each syllable's vowel, its
   stress, and which words it rhymes with.
 - **Vowel legend with focus mode**: click a sound to dim everything else and trace a single rhyme
@@ -55,6 +61,7 @@ Then open <http://localhost:3000>.
 | `npm run lint`                               | Lint with ESLint                              |
 | `npm run format`                             | Format everything with Prettier               |
 | `npm run build:languages -- <ipa-dict/data>` | Rebuild the language files (see below)        |
+| `npm run build:ranks -- <FrequencyWords>`    | Rebuild the word-frequency ranks (see below)  |
 
 ## Deploying to Vercel
 
@@ -159,6 +166,17 @@ ipa-dict covers about 30 languages. Adding another is mostly a matter of adding 
 `src/lib/languages.ts` and rebuilding; languages written without spaces (Chinese, Japanese) or
 without vowels (Arabic, Persian) would also need word segmentation or other extra work.
 
+### Word frequency
+
+The rhyme builder lists common words first, using word counts from subtitles in Hermit Dave's
+[FrequencyWords](https://github.com/hermitdave/FrequencyWords). `public/lang/<code>.rank.txt.gz`
+holds each language's 25,000 most common dictionary words, most common first. To rebuild them from
+a copy of that repository:
+
+```sh
+npm run build:ranks -- path/to/FrequencyWords/content/2018
+```
+
 ### Words that aren't in the dictionary
 
 `src/lib/g2p.ts` estimates how an unknown word sounds from its spelling, using a model trained on
@@ -228,7 +246,8 @@ public/lang/          Word lists and letter-to-sound models (gzip), one pair per
 api/share.ts          Vercel Function for share links
 server/               Share API logic and storage (Upstash Redis, or memory locally)
 scripts/
-└── build-languages.ts Builds public/lang and src/data/languages.json from ipa-dict
+├── build-languages.ts Builds public/lang and src/data/languages.json from ipa-dict
+└── build-word-ranks.ts Builds the word-frequency ranks in public/lang
 ```
 
 ## Limitations
@@ -251,3 +270,7 @@ contributors, MIT licensed (see `public/lang/LICENSE-ipa-dict.txt`). Russian, Po
 [Wiktionary](https://en.wiktionary.org/) and licensed
 [CC BY-SA](https://creativecommons.org/licenses/by-sa/4.0/) (see `public/lang/LICENSE-wikipron.txt`). The US English list is an IPA
 rendering of the [CMU Pronouncing Dictionary](http://www.speech.cs.cmu.edu/cgi-bin/cmudict).
+Word frequencies from [FrequencyWords](https://github.com/hermitdave/FrequencyWords) by Hermit Dave,
+counted from [OpenSubtitles](http://opus.nlpl.eu/OpenSubtitles2018.php) and licensed
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) (see
+`public/lang/LICENSE-frequencywords.txt`).

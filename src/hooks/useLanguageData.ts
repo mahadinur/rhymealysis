@@ -42,6 +42,31 @@ export function loadLanguage(code: string): Promise<LanguageData> {
   return load;
 }
 
+const ranks = new Map<string, Promise<ReadonlyMap<string, number>>>();
+
+/** How common each of a language's words is: word → rank, 0 being the most common. */
+export function loadWordRanks(code: string): Promise<ReadonlyMap<string, number>> {
+  let load = ranks.get(code);
+  if (!load) {
+    load = fetchText(`${import.meta.env.BASE_URL}lang/${code}.rank.txt.gz`)
+      .then(
+        (text) =>
+          new Map(
+            text
+              .split('\n')
+              .filter(Boolean)
+              .map((word, rank) => [word, rank]),
+          ),
+      )
+      .catch((error: unknown) => {
+        ranks.delete(code);
+        throw error;
+      });
+    ranks.set(code, load);
+  }
+  return load;
+}
+
 /** A language's data, loading it in the background the first time it's needed. */
 export function useLanguageData(code: string): LanguageState {
   const [results, setResults] = useState<Record<string, LanguageState>>({});
