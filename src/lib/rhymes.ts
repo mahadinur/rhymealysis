@@ -4,14 +4,20 @@
  *
  * Every word gets a *rhyme tail*: its vowels from the last stressed syllable to
  * the end ("shining" → aɪ ɪŋ, "elevator" → eɪ ɝ, "night" → aɪ). Two nearby
- * words with the same tail are counted as a rhyme when the evidence says it
- * was deliberate:
+ * words count as a rhyme when the evidence says it was deliberate:
  *
- * - **Multisyllabic** — the shared tail is two or more syllables (grinding / shining).
- * - **End rhyme** — both words end their lines (low / own / home / chrome).
- * - **Near rhyme** — on the same or next line, with final consonants of the same kind:
- *   identical (night / light), both nasal (line / mind), both stops (light / like),
- *   or both open (me / free).
+ * - **Multisyllabic** — the same tail of two or more syllables (grinding / shining).
+ * - **Loose multisyllabic** — the same stressed vowel and as many syllables after
+ *   it, whose vowels are the same or both weak (golden / rolling, money / summer).
+ * - **End rhyme** — the same tail, both words ending their lines (low / own / home).
+ * - **Near rhyme** — the same tail on the same or next line, with final consonants
+ *   of the same kind: identical (night / light), both nasal (line / mind), both
+ *   stops (light / like), or both open (me / free).
+ * - **Stressed-syllable rhyme** — words of different lengths on the same stressed
+ *   vowel and the same kind of consonant after it, on the same or next line
+ *   (chasing / race, golden / hold).
+ * - **Assonance run** — three or more different words on the same stressed vowel
+ *   within a line of each other, one of them ending a line (grind / night / tight).
  *
  * Matches are then extended backwards across word boundaries while the vowels
  * keep matching, which picks up multi-word rhymes ("elevator" / "hella later").
@@ -23,6 +29,7 @@
  */
 import type { AnalyzedLine, WordToken } from './analyze';
 import type { LanguageConfig } from './languages';
+import { parseIpa, type PhonologyConfig } from './phonology';
 
 export interface RhymeAnalysis {
   /** Syllables that are part of a rhyme, as keys from {@link syllableKey}. */
@@ -34,9 +41,17 @@ export interface RhymeAnalysis {
 /** How far apart (in lines) each kind of rhyme may be. */
 export const RHYME_WINDOW = {
   multisyllabic: 4,
+  /** Multisyllabic rhymes whose unstressed vowels differ ("golden" / "rolling"). */
+  loose: 2,
   endRhyme: 3,
   internal: 1,
 } as const;
+
+/** Unstressed vowels listeners barely tell apart in a rhyme ("golden" / "rolling", "money" / "summer"). */
+const WEAK_VOWELS = new Set(['ə', 'ɪ', 'i', 'ɝ', 'ɚ', 'ʊ', 'ɪŋ', 'ɐ']);
+
+/** Words in a row on the same stressed vowel that count as a rhyme by repetition alone. */
+const CHAIN = 3;
 
 /** Longest run of extra syllables a match is extended backwards by. */
 const MAX_EXTENSION = 4;
@@ -44,6 +59,8 @@ const MAX_EXTENSION = 4;
 export interface RhymeOptions {
   /** Short grammatical words that only count as rhymes at the end of a line. */
   functionWords?: ReadonlySet<string>;
+  /** For finding the consonant after a word's stressed vowel. */
+  phonology?: PhonologyConfig;
   /** Where a rhyme starts in a word with no stress marked. */
   unmarkedStress?: 'final' | 'penultimate';
   locale?: string;
@@ -53,6 +70,7 @@ export interface RhymeOptions {
 export function rhymeOptionsFor(language: LanguageConfig): RhymeOptions {
   return {
     functionWords: new Set(language.functionWords?.split(' ') ?? []),
+    phonology: language.phonology,
     unmarkedStress: language.unmarkedStress,
     locale: language.locale,
   };
@@ -79,9 +97,13 @@ interface RhymeUnit {
   /** Index just past the word's last syllable. */
   end: number;
   key: string;
+  /** The tail's vowels. */
+  tail: string[];
   length: number;
   text: string;
   coda: string;
+  /** The first consonant after the stressed vowel ("chasing" → s, "golden" → l), or "" if none. */
+  after: string;
   lineFinal: boolean;
 }
 
@@ -92,6 +114,18 @@ const normalize = (text: string, locale?: string) =>
 
 /** A word's final consonants, ignoring a final s/z so plurals still match ("lights" / "night"). */
 export const rhymeCoda = (coda: string) => (coda.length > 1 ? coda.replace(/[sz]$/, '') : coda);
+
+/** The first consonant after nucleus `index` of a transcription, or "" if a vowel or the end comes first. */
+function consonantAfter(ipa: string, index: number, phonology: PhonologyConfig = {}): string {
+  const { items, nucleusItems } = parseIpa(ipa, phonology);
+  const last = nucleusItems[index]?.at(-1);
+  if (last === undefined) return '';
+  for (const item of items.slice(last + 1)) {
+    if (item.type !== 'phone') continue;
+    return item.phone.kind === 'consonant' && !item.phone.syllabic ? item.phone.base : '';
+  }
+  return '';
+}
 
 function collect(lines: readonly AnalyzedLine[], options: RhymeOptions) {
   const functionWords = options.functionWords ?? new Set<string>();
@@ -124,7 +158,9 @@ function collect(lines: readonly AnalyzedLine[], options: RhymeOptions) {
           ? marked
           : Math.max(0, nuclei.length - (options.unmarkedStress === 'penultimate' ? 2 : 1));
       const tail = nuclei.slice(stressed).map((n) => n.vowel);
-      if (tail.every((v) => v === 'ə')) continue; // a lone "uh" isn't a rhyme
+      // A lone unstressed "uh" isn't a rhyme. (A stressed one is: English writes
+      // the vowel of "love" and "blood" as ə too.)
+      if (marked < 0 && tail.every((v) => v === 'ə')) continue;
 
       const lineFinal = word.id === lastWordId;
       const isFunctionWord =
@@ -138,6 +174,8 @@ function collect(lines: readonly AnalyzedLine[], options: RhymeOptions) {
         start: base + stressed,
         end: base + nuclei.length,
         key: tail.join(' '),
+        tail,
+        after: consonantAfter(word.pronunciation!.ipa, stressed, options.phonology),
         length: tail.length,
         text,
         coda: rhymeCoda(word.pronunciation?.coda ?? ''),
@@ -148,9 +186,6 @@ function collect(lines: readonly AnalyzedLine[], options: RhymeOptions) {
 
   return { syllables, units };
 }
-
-/** Same tail, different word: repeating a word isn't rhyming. */
-const sameTail = (a: RhymeUnit, b: RhymeUnit) => a.key === b.key && a.text !== b.text;
 
 const CONSONANT_CLASSES: ReadonlyArray<[name: string, sounds: string]> = [
   ['nasal', 'mnŋɲɱ'],
@@ -165,6 +200,36 @@ function codaClass(coda: string): string {
   const first = coda[0];
   if (first === undefined) return 'open';
   return CONSONANT_CLASSES.find(([, sounds]) => sounds.includes(first))?.[0] ?? first;
+}
+
+/** Same stressed vowel and as many syllables after it, whose vowels are equal or both weak. */
+function looseTail(a: RhymeUnit, b: RhymeUnit): boolean {
+  if (a.length !== b.length || a.tail[0] !== b.tail[0]) return false;
+  return a.tail.every(
+    (v, i) => i === 0 || v === b.tail[i] || (WEAK_VOWELS.has(v) && WEAK_VOWELS.has(b.tail[i]!)),
+  );
+}
+
+/**
+ * How two words rhyme: on their whole tails ("night" / "light", "golden" /
+ * "rolling"), on just their stressed syllables ("chasing" / "race"), or not at all.
+ */
+function match(a: RhymeUnit, b: RhymeUnit): 'tail' | 'stressed' | null {
+  if (a.text === b.text) return null; // repeating a word isn't rhyming
+  const distance = Math.abs(b.line - a.line);
+  if (a.key === b.key && isRhyme(a, b)) return 'tail';
+  if (a.length >= 2 && looseTail(a, b) && distance <= RHYME_WINDOW.loose) return 'tail';
+  // Words of different lengths on the same stressed vowel, followed by the same
+  // kind of consonant (or none): "chasing" / "race", "golden" / "hold".
+  if (
+    a.length !== b.length &&
+    a.tail[0] === b.tail[0] &&
+    distance <= RHYME_WINDOW.internal &&
+    codaClass(a.after) === codaClass(b.after)
+  ) {
+    return 'stressed';
+  }
+  return null;
 }
 
 function isRhyme(a: RhymeUnit, b: RhymeUnit): boolean {
@@ -200,12 +265,18 @@ export function findRhymes(
     for (let j = i + 1; j < units.length; j++) {
       const b = units[j]!;
       if (b.line - a.line > RHYME_WINDOW.multisyllabic || b.section !== a.section) break;
-      if (!sameTail(a, b) || !isRhyme(a, b)) continue;
+      const how = match(a, b);
+      if (!how) continue;
 
-      mark(a.start, a.end);
-      mark(b.start, b.end);
       link(a.wordId, b.wordId);
       link(b.wordId, a.wordId);
+      if (how === 'stressed') {
+        mark(a.start, a.start + 1);
+        mark(b.start, b.start + 1);
+        continue;
+      }
+      mark(a.start, a.end);
+      mark(b.start, b.end);
 
       // Extend backwards while the vowels keep matching: "hella | later" ~ "ele | vator".
       let x = a.start - 1;
@@ -233,6 +304,23 @@ export function findRhymes(
         mark(b.start - kept, b.start);
       }
     }
+  }
+
+  // Assonance runs: three or more different words close together on the same
+  // stressed vowel, at least one of them ending a line, rhyme by repetition,
+  // whatever follows the vowel ("grind … night / tight … sight").
+  for (const a of units) {
+    const run = units.filter(
+      (b) =>
+        b.section === a.section &&
+        Math.abs(b.line - a.line) <= RHYME_WINDOW.internal &&
+        b.tail[0] === a.tail[0] &&
+        b.text !== a.text,
+    );
+    if (new Set(run.map((b) => b.text)).size < CHAIN - 1) continue;
+    if (!a.lineFinal && !run.some((b) => b.lineFinal)) continue;
+    mark(a.start, a.start + 1);
+    for (const b of run) link(a.wordId, b.wordId);
   }
 
   return {

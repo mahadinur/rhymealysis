@@ -136,7 +136,7 @@ const ENGLISH_FUNCTION_WORDS =
   'a an the and or but nor so if as at by for from in into of off on onto to up with ' +
   'i me my we us our you your he him his she her it its they them their this that these those ' +
   "is am are was were be been being do does did have has had not no can will would i'm it's " +
-  "that's there their there's what who just than then";
+  "that's there their there's what who just than then where when while why how";
 
 export const LANGUAGES: readonly LanguageConfig[] = [
   {

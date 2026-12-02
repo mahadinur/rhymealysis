@@ -33,7 +33,7 @@ describe('findRhymes', () => {
       rhymingWords(
         'I walk alone at night\nthe city never sleeps\nthe stars are shining bright\nmy secrets it still keeps',
       ),
-    ).toEqual(['night', 'sleeps', 'bright', 'keeps']);
+    ).toEqual(['night', 'sleeps', 'bright', 'secrets:x.', 'keeps']); // secrets / keeps: see below
   });
 
   it('ignores end words that are too far apart', () => {
@@ -54,6 +54,31 @@ describe('findRhymes', () => {
     expect(
       rhymingWords('I went to the store to buy some bread and milk\nwe walked along the river'),
     ).toEqual([]);
+    // Same stressed vowel, but different full vowels after it: not a rhyme.
+    expect(rhymingWords('Te llevo en mi casa\ny canto con mi voz', 'es_MX')).toEqual([]);
+  });
+
+  it('rhymes words whose unstressed vowels differ', () => {
+    expect(rhymingWords('golden hour\nwe keep rolling')).toEqual(['golden', 'rolling']);
+    expect(rhymingWords('money on my mind\nsummer in the sun')).toEqual(['money', 'summer', 'sun']);
+  });
+
+  it('rhymes a stressed syllable with a shorter word on the same vowel and consonant', () => {
+    // cha·sing / race: eɪ then s
+    expect(rhymingWords('chasing the dream\nwinning the race')).toEqual(['chasing:x.', 'race']);
+  });
+
+  it('counts a run of three words on one stressed vowel, ending a line, as a rhyme', () => {
+    // grind / night / tight / sight: same vowel, different endings, repeated on purpose
+    expect(
+      rhymingWords(
+        'I been on the grind every single night\nholding on tight with the dream in sight',
+      ),
+    ).toEqual(['grind', 'night', 'tight', 'sight']);
+  });
+
+  it('rhymes "love" and "above", whose stressed vowel the word list writes as ə', () => {
+    expect(rhymingWords('all I need is love\nsent from up above')).toEqual(['love', 'above:.x']);
   });
 
   it('finds multisyllabic rhymes and extends them across words', () => {
@@ -108,7 +133,9 @@ describe('findRhymes in other languages', () => {
       'corazón:.xx',
       'canción',
     ]);
+    // toda / noche / reproche: a run on the stressed o.
     expect(rhymingWords('Bailamos toda la noche\nsin ningún reproche', 'es_ES')).toEqual([
+      'toda:x.',
       'noche',
       'reproche:.xx',
     ]);
@@ -135,7 +162,11 @@ describe('findRhymes in other languages', () => {
   it('Russian: rhymes from the stressed syllable', () => {
     expect(rhymingWords('Ты моя любовь\nи горячая кровь', 'ru')).toEqual(['любовь:.x', 'кровь']);
     expect(rhymingWords('Горит звезда\nи навсегда', 'ru')).toEqual(['звезда', 'навсегда:.xx']);
-    expect(rhymingWords('Я иду домой\nпо дороге с тобой', 'ru')).toEqual(['домой', 'тобой']);
+    expect(rhymingWords('Я иду домой\nпо дороге с тобой', 'ru')).toEqual([
+      'домой',
+      'дороге:.x.', // a run on the stressed o
+      'тобой',
+    ]);
   });
 
   it('Tamil: rhymes on the last syllable, extended back while vowels match', () => {
@@ -169,6 +200,7 @@ describe('findRhymes in other languages', () => {
     ]);
     // a-a-u-a: "(i)ba sa buhay" / "lang ang tunay"
     expect(rhymingWords('walang iba sa buhay\nikaw lang ang tunay', 'tl')).toEqual([
+      'walang:.x', // -ang / lang
       'iba:.x',
       'sa',
       'buhay',
@@ -185,6 +217,7 @@ describe('findRhymes in other languages', () => {
     ]);
     // All three vowels match (a-e-a), so the whole word rhymes.
     expect(rhymingWords('W sercu mam marzenia\nktóre nie mają znaczenia', 'pl')).toEqual([
+      'sercu:x.', // a run on the stressed e
       'marzenia',
       'znaczenia',
     ]);
@@ -192,7 +225,7 @@ describe('findRhymes in other languages', () => {
     expect(rhymingWords('Idę przez noc\nczuję w sobie moc', 'pl')).toEqual([
       'przez',
       'noc',
-      'sobie:.x',
+      'sobie', // so·bie: the stressed o joins the noc / moc run
       'moc',
     ]);
   });

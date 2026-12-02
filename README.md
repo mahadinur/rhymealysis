@@ -245,20 +245,23 @@ Estimated words take part in colouring and rhyme detection like any other word.
 In **Rhymes only** mode, `src/lib/rhymes.ts` decides which syllables are actually rhyming. Each word
 gets a _rhyme tail_ — its vowels from the last stressed syllable to the end (_shining_ → `aɪ ɪŋ`,
 _elevator_ → `eɪ ɝ`, _corazón_ → `o`). French word lists don't mark stress, so French rhymes start on
-the last syllable. Two different words with the same tail count as a rhyme when:
+the last syllable. Two different words count as a rhyme when:
 
-| Kind          | Rule                                                          | Example              |
-| ------------- | ------------------------------------------------------------- | -------------------- |
-| Multisyllabic | the shared tail is 2+ syllables, within 4 lines               | grinding / shining   |
-| End rhyme     | both words end their lines, within 3 lines                    | low / own / home     |
-| Near rhyme    | same or next line, and the final consonants are the same kind | night / light / like |
+| Kind                    | Rule                                                                                           | Example                          |
+| ----------------------- | ---------------------------------------------------------------------------------------------- | -------------------------------- |
+| Multisyllabic           | the same tail of 2+ syllables, within 4 lines                                                  | grinding / shining               |
+| Loose multisyllabic     | same stressed vowel and length, later vowels the same or both weak (ə ɪ i ʊ ɝ), within 2 lines | golden / rolling, money / summer |
+| End rhyme               | the same tail, both words ending their lines, within 3 lines                                   | low / own / home                 |
+| Near rhyme              | the same tail, same or next line, final consonants of the same kind                            | night / light / like             |
+| Stressed-syllable rhyme | different lengths, same stressed vowel and kind of consonant after it, same or next line       | chasing / race                   |
+| Assonance run           | 3+ different words on the same stressed vowel within a line of each other, one ending a line   | grind / night / tight / sight    |
 
-"Same kind" means identical, both nasal (_line_ / _mind_), both stops (_light_ / _like_), both
-fricatives, both liquids, or both open (_me_ / _free_), which keeps rhymes in and stray shared vowels
-(_store_ / _walked_) out. Matches are then extended backwards across words while the vowels keep
-matching, which catches multi-word rhymes (_been grinding_ / _it's shining_). Common function words
-(_the_, _it_, _my_…; _le_, _de_…; _el_, _que_…; _der_, _und_…) only count when they end a line, and
-repeating a word doesn't count as rhyming.
+"Same kind" of consonant means identical, both nasal (_line_ / _mind_), both stops (_light_ /
+_like_), both fricatives, both liquids, or both open (_me_ / _free_), which keeps stray shared vowels
+(_store_ / _walked_ / _along_) out. Matches are then extended backwards across words while the vowels
+keep matching, which catches multi-word rhymes (_been grinding_ / _it's shining_, _summer in the city_
+/ _dreamer with a vision_). Common function words (_the_, _it_, _my_, _where_…; _le_, _de_…; _el_,
+_que_…; _der_, _und_…) only count when they end a line, and repeating a word doesn't count as rhyming.
 The windows are in `RHYME_WINDOW` if you want to tune them.
 
 ## Project structure
